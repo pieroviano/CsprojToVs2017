@@ -2,6 +2,7 @@ using System;
 using Microsoft.DotNet.Cli.CommandLine;
 using Project2015To2017.Analysis;
 using Project2015To2017.Caching;
+using Project2015To2017.Migrate2017;
 using Project2015To2017.Migrate2017.Tool;
 using Project2015To2017.Migrate2019.Library;
 using Project2015To2017.Transforms;
@@ -92,6 +93,7 @@ namespace Project2015To2017.Migrate2019.Tool
 							Vs16TransformationSet.TargetVisualStudioVersion),
 						ModernizeSet = new ChainTransformationSet(
 							new BasicSimplifyTransformationSet(Vs16TransformationSet.TargetVisualStudioVersion),
+							Vs15ModernizationTransformationSet.TrueInstance,
 							Vs16ModernizationTransformationSet.TrueInstance),
 						Diagnostics = diagnostics
 					};
@@ -103,6 +105,14 @@ namespace Project2015To2017.Migrate2019.Tool
 					break;
 				case "analyze":
 					logic.ExecuteAnalyze(items, conversionOptions, new AnalysisOptions(Vs16DiagnosticSet.All));
+					break;
+				case "modernize":
+					logic.ExecuteModernize(items, command.ValueOrDefault<bool>("no-backup"), conversionOptions,
+						new ChainTransformationSet(
+							new BasicSimplifyTransformationSet(Vs16TransformationSet.TargetVisualStudioVersion),
+							Vs15ModernizationTransformationSet.TrueInstance,
+							Vs16ModernizationTransformationSet.TrueInstance),
+						new AnalysisOptions(Vs16DiagnosticSet.All));
 					break;
 				case "migrate":
 					conversionOptions.AppendTargetFrameworkToOutputPath = !command.ValueOrDefault<bool>("old-output-path");
@@ -132,6 +142,7 @@ namespace Project2015To2017.Migrate2019.Tool
 				ProgramBase.Wizard(),
 				ProgramBase.Evaluate(),
 				ProgramBase.Migrate(),
+				ProgramBase.Modernize(),
 				ProgramBase.Analyze(),
 				ProgramBase.HelpOption(),
 				ProgramBase.VerbosityOption());

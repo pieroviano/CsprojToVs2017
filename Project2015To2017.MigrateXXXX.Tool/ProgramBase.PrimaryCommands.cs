@@ -43,6 +43,14 @@ namespace Project2015To2017.Migrate2017.Tool
 						.With("Transformation names to enforce execution", "names")),
 				HelpOption());
 
+		internal static Command Modernize() =>
+			Create.Command("modernize",
+				"Apply opinionated, possibly behavior-changing clean-ups to projects that are already SDK-style (migrate legacy projects first)",
+				ItemsArgument,
+				Create.Option("-n|--no-backup",
+					"Skip creating a `Backup` directory with the original files before modifying them."),
+				HelpOption());
+
 		internal static Command Analyze() =>
 			Create.Command("analyze",
 				"Do the analysis run and output diagnostics",

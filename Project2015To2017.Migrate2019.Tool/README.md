@@ -50,6 +50,7 @@ The tool:
 |---------|-------------|
 | `wizard` | Interactive conversion wizard (recommended — it runs the others in the right order) |
 | `migrate` | Non-interactive migration, for scripts and advanced users |
+| `modernize` | Non-interactive opt-in clean-ups of projects that are already SDK-style (`portable` debug type, default output path, COM defaults, `SolutionDir`, PCL profiles to .NET Standard, system assemblies to NuGet packages, assembly `Guid` when COM-invisible). Legacy projects are skipped: migrate them first. Honours `-n\|--no-backup`; may change behaviour, review the diff |
 | `evaluate` | Report what migration would do, without changing anything |
 | `analyze` | Run diagnostics against the project files, no conversion |
 
@@ -66,7 +67,7 @@ The tool:
 | `-ss\|--skip-sdk-projects` | `migrate` | Opt-in: skip projects that are already SDK-style (logged as information naming the project); by default they are processed again (clean-up, simplification) |
 | `-ia\|--ignore-assembly-attribute <names>` | `migrate` | Opt-in: drop an assembly attribute (e.g. `AssemblyTitle`; with or without `Attribute`, case-insensitive) instead of moving it to the project file; not written anywhere, so the SDK default applies when `GenerateAssemblyInfo` is on (e.g. `AssemblyTitle` defaults to the project name). Unknown names warn. Ignored with `-a` |
 | `-rp\|--remove-package-dll-references` | `migrate` | Opt-in: remove `Reference` items hinting into `packages/<Id>.<Version>/` of a package the project references, even outside the configured packages folder |
-| `-n\|--no-backup` | `migrate` | Skip creating the `Backup` directory (useful when the solution is under source control) |
+| `-n\|--no-backup` | `migrate`, `modernize` | Skip creating the `Backup` directory (useful when the solution is under source control) |
 | `-v\|--verbosity <LEVEL>` | all | `q[uiet]`, `m[inimal]`, `n[ormal]`, `d[etailed]`, `diag[nostic]` |
 | `-h\|--help` | all | Show help for the command |
 

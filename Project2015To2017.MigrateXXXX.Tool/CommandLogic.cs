@@ -54,6 +54,17 @@ namespace Project2015To2017.Migrate2017.Tool
 			facility.ExecuteMigrate(items, transformationSet, conversionOptions, writeOptions);
 		}
 
+		public void ExecuteModernize(
+			IReadOnlyCollection<string> items,
+			bool noBackup,
+			ConversionOptions conversionOptions,
+			ITransformationSet transformationSet,
+			AnalysisOptions analysisOptions)
+		{
+			var writeOptions = new ProjectWriteOptions { MakeBackups = !noBackup };
+			facility.ExecuteModernize(items, transformationSet, conversionOptions, writeOptions, analysisOptions);
+		}
+
 		public void ExecuteAnalyze(
 			IReadOnlyCollection<string> items,
 			ConversionOptions conversionOptions,

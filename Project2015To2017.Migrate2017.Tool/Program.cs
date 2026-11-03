@@ -102,6 +102,13 @@ namespace Project2015To2017.Migrate2017.Tool
 				case "analyze":
 					logic.ExecuteAnalyze(items, conversionOptions, new AnalysisOptions(Vs15DiagnosticSet.All));
 					break;
+				case "modernize":
+					logic.ExecuteModernize(items, command.ValueOrDefault<bool>("no-backup"), conversionOptions,
+						new ChainTransformationSet(
+							new BasicSimplifyTransformationSet(Vs15TransformationSet.TargetVisualStudioVersion),
+							Vs15ModernizationTransformationSet.TrueInstance),
+						new AnalysisOptions(Vs15DiagnosticSet.All));
+					break;
 				case "migrate":
 					conversionOptions.AppendTargetFrameworkToOutputPath = !command.ValueOrDefault<bool>("old-output-path");
 					conversionOptions.RemovePackageDllReferences = command.ValueOrDefault<bool>("remove-package-dll-references");
@@ -130,6 +137,7 @@ namespace Project2015To2017.Migrate2017.Tool
 				ProgramBase.Wizard(),
 				ProgramBase.Evaluate(),
 				ProgramBase.Migrate(),
+				ProgramBase.Modernize(),
 				ProgramBase.Analyze(),
 				ProgramBase.HelpOption(),
 				ProgramBase.VerbosityOption());

@@ -52,7 +52,7 @@ facility.ExecuteMigrate(
 |-----|----------|
 | `Vs16TransformationSet.Instance` | The full migration pipeline: reading, generic simplification for VS 16.0, then the VS16 transformations. Pass this to `ExecuteMigrate`. |
 | `Vs16TransformationSet.TrueInstance` | Only the VS16-specific transformations, for composing your own chain. |
-| `Vs16ModernizationTransformationSet.Instance` | Cleanups for projects that are already SDK-style; currently the VS15 modernization transformations, chained. |
+| `Vs16ModernizationTransformationSet.Instance` | Cleanups for projects that are already SDK-style; currently the VS15 modernization transformations, chained. Note `TrueInstance` is only the VS16 additions (none yet): chain it after `Vs15ModernizationTransformationSet.TrueInstance`, as `dotnet migrate-2019 modernize` does. |
 
 `Vs16TransformationSet.TargetVisualStudioVersion` is `16.0`.
 

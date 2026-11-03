@@ -63,6 +63,7 @@ It will provide `dotnet migrate-2017` command with a few tiny behavioral differe
 ## Commands
 * `wizard` will run interactive conversion wizard as shown above
 * `migrate` will run non-interactive migration (useful for scripts or advanced users)
+* `modernize` (#189) runs the opt-in modernization set on projects that are already SDK-style, with backups unless `no-backup`: `portable` debug type, default output path, `ComVisible` property, `SolutionDir` property (kept if still used), PCL profiles to the documented .NET Standard version (#197; unsupported profiles are left with a warning, and the code may not compile afterwards), `[assembly: Guid]` when `[assembly: ComVisible(false)]` is explicit and no type is exposed to COM (#168), system assemblies to NuGet packages. Legacy projects are skipped with a warning: migrate them first. "Drop built-in NuGet packages" from #189 is declined: the maintainer concluded in the issue that it cannot be implemented (the built-in versions are not knowable and most system packages forward to GAC assemblies)
 * `evaluate` will run evaluation of projects found given the path specified
 * `analyze` will run analyzers to signal issues in the project files without performing actual conversion
 

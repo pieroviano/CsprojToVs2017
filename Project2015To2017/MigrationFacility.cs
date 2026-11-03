@@ -273,6 +273,66 @@ namespace Project2015To2017
 			DoAnalysis(projects, analysisOptions);
 		}
 
+		/// <summary>
+		/// Modernization (#189): applies <paramref name="transformations"/> (typically a modernization set such as
+		/// <c>Vs15ModernizationTransformationSet</c>) to the projects that are already SDK-style and writes them.
+		/// Legacy projects are skipped with a warning, they must be migrated first.
+		/// </summary>
+		public void ExecuteModernize(
+			IReadOnlyCollection<string> items,
+			ITransformationSet transformations,
+			ConversionOptions conversionOptions = null,
+			ProjectWriteOptions writeOptions = null,
+			AnalysisOptions analysisOptions = null)
+		{
+			conversionOptions = conversionOptions ?? new ConversionOptions();
+			writeOptions = writeOptions ?? new ProjectWriteOptions();
+
+			var (projects, _) = ParseProjects(items, BasicReadTransformationSet.Instance, conversionOptions);
+
+			if (projects.Count == 0)
+			{
+				return;
+			}
+
+			var ordered = transformations.CollectAndOrderTransformations(Logger, conversionOptions);
+			var writer = new ProjectWriter(Logger, writeOptions);
+			foreach (var project in projects)
+			{
+				var projectName = Path.GetFileNameWithoutExtension(project.FilePath.Name);
+				if (!project.IsModernProject)
+				{
+					Logger.LogWarning("Project {ProjectName} is not SDK-style, skipping it: migrate it first", projectName);
+					continue;
+				}
+
+				Logger.LogInformation("Modernizing {ProjectName}...", projectName);
+				foreach (var transformation in ordered.WhereSuitable(project, conversionOptions))
+				{
+					try
+					{
+						transformation.Transform(project);
+					}
+					catch (Exception e)
+					{
+						Logger.LogError(e, "Transformation {Item} has thrown an exception, skipping...",
+							transformation.GetType().Name);
+					}
+				}
+
+				if (writer.TryWrite(project))
+				{
+					Logger.LogInformation("Project {ProjectName} has been modernized", projectName);
+				}
+			}
+
+			conversionOptions.ProjectCache?.Purge();
+
+			(projects, _) = ParseProjects(items, BasicReadTransformationSet.Instance, conversionOptions);
+
+			DoAnalysis(projects, analysisOptions);
+		}
+
 		public void ExecuteAnalyze(
 			IReadOnlyCollection<string> items,
 			ConversionOptions conversionOptions,

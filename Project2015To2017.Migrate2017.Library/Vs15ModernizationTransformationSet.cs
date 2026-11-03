@@ -28,6 +28,9 @@ namespace Project2015To2017.Migrate2017
 				new UpgradeDebugTypeTransformation(),
 				new UpgradeUseDefaultOutputPathTransformation(),
 				new UpgradeUseComVisibleDefaultTransformation(),
+				new UpgradeSolutionDirTransformation(logger),
+				new UpgradePortableClassLibrariesTransformation(logger),
+				new UpgradeDropAssemblyGuidTransformation(logger),
 				new UpgradeTestServiceTransformation(),
 				new UpgradeFrameworkAssembliesToNuGetTransformation(logger),
 			};
