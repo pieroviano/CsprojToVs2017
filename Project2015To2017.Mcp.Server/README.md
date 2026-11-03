@@ -76,6 +76,7 @@ parameters as `analyze`.
 | `noBackup` | `bool` | `false` | Skip `.backup` copies of modified files — backups are **on** by default |
 | `keepAssemblyInfo` | `bool` | `false` | Keep `AssemblyInfo.cs` instead of folding attributes into the project file |
 | `oldOutputPath` | `bool` | `false` | Do not append the target framework to the output path |
+| `removePackageDllReferences` | `bool` | `false` | Opt-in: remove `Reference` items hinting into `packages/<Id>.<Version>/` of a package the project references (`migrate` only) |
 | `force` | `bool` | `false` | Process project types otherwise considered unsupported |
 
 The interactive `wizard` flow of the CLI is deliberately **not** exposed — it requires a human at a

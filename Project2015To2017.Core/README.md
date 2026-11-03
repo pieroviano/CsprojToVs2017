@@ -20,13 +20,13 @@ dotnet add package Net4x.Project2015To2017.Core
 
 | Area | Types |
 |------|-------|
-| Project model | `Project`, `Solution`, `AssemblyAttributes`, `PackageConfiguration`, `AssemblyReference`, `PackageReference`, `ProjectReference`, `ApplicationType` |
+| Project model | `Project`, `Solution`, `AssemblyAttributes`, `PackageConfiguration`, `AssemblyReference`, `PackageReference` (all item metadata kept in `Metadata`), `ProjectReference`, `ApplicationType` |
 | Reading | `ProjectReader`, `SolutionReader`, `ProjectPropertiesReader`, `AssemblyInfoReader`, `NuSpecReader`, plus a conditional-expression evaluator for MSBuild `Condition` attributes |
 | Writing | `ProjectWriter`, `ProjectWriteOptions` (backup creation, custom source-control hooks) |
 | Transformation pipeline | `ITransformation`, `ITransformationSet`, `ITransformationWithDependencies`, `ITransformationWithTargetMoment`, `BasicTransformationSet`, `ChainTransformationSet`, `NoopTransformationSet` |
 | Built-in transforms | `AssemblyAttributeTransformation`, `NuGetPackageTransformation`, `PropertySimplificationTransformation`, `PropertyDeduplicationTransformation`, `TargetFrameworkReplaceTransformation`, `ServiceFilterTransformation`, `EmptyGroupRemoveTransformation`, and the `BasicReadTransformationSet` / `BasicSimplifyTransformationSet` bundles |
 | Analysis | `Analyzer<,>`, `AnalysisOptions`, `DiagnosticSet`, `DiagnosticBase`, `IReporter<>`, `LoggerReporter`, and the baseline diagnostics `W001` (illegal project type), `W002` (missing project file), `W010` (configurations mismatch), `W011` (unsupported conditional) |
-| Conversion control | `ProjectConverter`, `ConversionOptions`, `UnsupportedProjectTypes`, `UnsupportedProjectReason` |
+| Conversion control | `ProjectConverter`, `ConversionOptions` (incl. opt-in `RemovePackageDllReferences`), `UnsupportedProjectTypes`, `UnsupportedProjectReason` |
 | Caching | `IProjectCache`, `DefaultProjectCache`, `NoProjectCache` |
 
 ## Transformation execution order

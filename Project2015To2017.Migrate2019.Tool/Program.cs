@@ -105,6 +105,7 @@ namespace Project2015To2017.Migrate2019.Tool
 					break;
 				case "migrate":
 					conversionOptions.AppendTargetFrameworkToOutputPath = !command.ValueOrDefault<bool>("old-output-path");
+					conversionOptions.RemovePackageDllReferences = command.ValueOrDefault<bool>("remove-package-dll-references");
 
 					var forceTransformations = command.ValueOrDefault<string[]>("force-transformations");
 					if (forceTransformations != null)

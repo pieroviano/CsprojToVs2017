@@ -14,7 +14,8 @@ internal static class MigrationServer
 		string[]? targetFrameworks,
 		bool force,
 		bool keepAssemblyInfo,
-		bool appendTfmToOutputPath)
+		bool appendTfmToOutputPath,
+		bool removePackageDllReferences = false)
 	{
 		var options = new ConversionOptions
 		{
@@ -22,6 +23,7 @@ internal static class MigrationServer
 			ForceOnUnsupportedProjects = force,
 			KeepAssemblyInfo = keepAssemblyInfo,
 			AppendTargetFrameworkToOutputPath = appendTfmToOutputPath,
+			RemovePackageDllReferences = removePackageDllReferences,
 		};
 
 		// Used whenever a project's target framework cannot be determined (e.g. an

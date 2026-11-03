@@ -22,6 +22,9 @@ namespace Project2015To2017.Migrate2017.Tool
 				TargetFrameworksOption,
 				Create.Option("-o|--old-output-path",
 					"Preserve legacy behavior by not creating a subfolder with the target framework in the output path."),
+				Create.Option("-rp|--remove-package-dll-references",
+					"Remove assembly references whose HintPath is inside a packages/<Id>.<Version>/ folder when that package is referenced by the project, " +
+					"even outside the configured NuGet packages folder. Opt-in: can break projects whose assembly the package does not provide."),
 				Create.Option(
 					"-ft|--force-transformations",
 					"Force execution of transformations despite project conversion state by their specified names. " +

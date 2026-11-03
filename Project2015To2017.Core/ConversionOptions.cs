@@ -60,5 +60,13 @@ namespace Project2015To2017
 		/// Force conversion of projects otherwise considered of an unsupported type.
 		/// </summary>
 		public bool ForceOnUnsupportedProjects { get; set; }
+
+		/// <summary>
+		/// Opt-in. Remove assembly references whose HintPath is inside a "packages\Id.Version\" folder
+		/// when that package Id is a known package of the project (packages.config or PackageReference),
+		/// even if that folder is not the configured or guessed NuGet packages folder.
+		/// Can break projects whose referenced assembly is not provided by the package. Default false.
+		/// </summary>
+		public bool RemovePackageDllReferences { get; set; }
 	}
 }

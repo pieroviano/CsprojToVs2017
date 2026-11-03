@@ -49,6 +49,12 @@ reference filters (`AssemblyFilterPackageReferencesTransformation`,
 `ImportsTargetsFilterPackageReferencesTransformation`, `FileTransformation`,
 `XamlPagesTransformation` and `BrokenHookTargetsTransformation`.
 
+* `TestProjectPackageReferenceTransformation` never adds a package already referenced, replaces the legacy
+  `Microsoft.VisualStudio.QualityTools.UnitTestFramework` reference with the MSTest packages, and leaves Coded UI
+  test projects untouched (warning logged).
+* `AssemblyFilterPackageVersionedHintPathTransformation` is added only when `ConversionOptions.RemovePackageDllReferences`
+  is `true` (default `false`): it removes `Reference` items hinting into `packages/<Id>.<Version>/` of a package the project references.
+
 `Vs15TransformationSet.TargetVisualStudioVersion` is `15.0` and drives the version-dependent
 behaviour of `BasicSimplifyTransformationSet`.
 

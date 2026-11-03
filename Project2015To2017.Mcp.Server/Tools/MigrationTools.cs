@@ -85,12 +85,15 @@ public sealed class MigrationTools
 		[Description("Write output to the legacy (non-TFM-suffixed) output path.")]
 		bool oldOutputPath = false,
 		[Description("Force processing of otherwise-unsupported project types.")]
-		bool force = false)
+		bool force = false,
+		[Description("Opt-in: remove assembly references whose HintPath is inside a packages/<Id>.<Version>/ folder when that package is referenced by the project. Can break projects whose assembly the package does not provide. Default false.")]
+		bool removePackageDllReferences = false)
 		=> Run(paths, () =>
 		{
 			var facility = new MigrationFacility(facilityLogger);
 			var options = MigrationServer.BuildOptions(targetFrameworks, force,
-				keepAssemblyInfo, appendTfmToOutputPath: !oldOutputPath);
+				keepAssemblyInfo, appendTfmToOutputPath: !oldOutputPath,
+				removePackageDllReferences: removePackageDllReferences);
 			var writeOptions = new ProjectWriteOptions { MakeBackups = !noBackup };
 			facility.ExecuteMigrate(paths, Vs16TransformationSet.Instance, options, writeOptions,
 				new AnalysisOptions(Vs16DiagnosticSet.All));

@@ -73,6 +73,7 @@ Most likely the only command you would use is the `wizard`, since it will execut
 * `force` ignores checks like project type being supported and will attempt a conversion regardless
 * `keep-assembly-info` instructs the migrate logic to keep the assembly info file
 * `old-output-path` will set `AppendTargetFrameworkToOutputPath` in converted project file
+* `remove-package-dll-references` (opt-in, `migrate` only, not in the wizard) removes `<Reference>` items whose `HintPath` is inside `packages/<Id>.<Version>/` when package `<Id>` is referenced by the project (packages.config or PackageReference), even outside the configured NuGet packages folder. Can break projects whose assembly the package does not provide.
 * `no-backup` do not create a backup folder (e.g. when your solution is under source control)
 
 Not all flags are supported by all commands, verify help output of the command to learn which options apply to the particular command.

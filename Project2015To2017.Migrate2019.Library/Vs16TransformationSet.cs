@@ -26,7 +26,7 @@ namespace Project2015To2017.Migrate2019.Library
 			ILogger logger,
 			ConversionOptions conversionOptions)
 		{
-			return new ITransformation[]
+			var transformations = new List<ITransformation>
 			{
 				// Generic
 				new TargetFrameworkReplaceTransformation(
@@ -43,6 +43,13 @@ namespace Project2015To2017.Migrate2019.Library
 				new XamlPagesTransformation(logger),
 				new BrokenHookTargetsTransformation(logger),
 			};
+
+			if (conversionOptions.RemovePackageDllReferences)
+			{
+				transformations.Add(new AssemblyFilterPackageVersionedHintPathTransformation(logger));
+			}
+
+			return transformations;
 		}
 	}
 }

@@ -62,6 +62,7 @@ The tool:
 | `-f\|--force` | `migrate`, `evaluate`, `wizard` | Convert project types otherwise considered unsupported (e.g. Entity Framework, ASP.NET) |
 | `-a\|--keep-assembly-info` | `migrate`, `evaluate`, `wizard` | Keep `AssemblyInfo.cs` instead of folding attributes into the project file |
 | `-o\|--old-output-path` | `migrate` | Do not append the target framework to the output path |
+| `-rp\|--remove-package-dll-references` | `migrate` | Opt-in: remove `Reference` items hinting into `packages/<Id>.<Version>/` of a package the project references, even outside the configured packages folder |
 | `-n\|--no-backup` | `migrate` | Skip creating the `Backup` directory (useful when the solution is under source control) |
 | `-v\|--verbosity <LEVEL>` | all | `q[uiet]`, `m[inimal]`, `n[ormal]`, `d[etailed]`, `diag[nostic]` |
 | `-h\|--help` | all | Show help for the command |
