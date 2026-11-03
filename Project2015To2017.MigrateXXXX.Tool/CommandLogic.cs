@@ -73,6 +73,7 @@ namespace Project2015To2017.Migrate2017.Tool
 				return;
 			}
 
+			conversionOptions.TargetFrameworks = WizardAskTargetFrameworks(conversionOptions.TargetFrameworks);
 			conversionOptions.UnknownTargetFrameworkCallback = WizardUnknownTargetFrameworkCallback;
 
 			var (projects, solutions) =

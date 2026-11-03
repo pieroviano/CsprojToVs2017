@@ -66,6 +66,7 @@ namespace Project2015To2017.Migrate2017.Tool
 
 			switch (command.Name)
 			{
+				case "wizard":
 				case "evaluate":
 				case "migrate":
 					var frameworks = command.ValueOrDefault<string[]>("target-frameworks");

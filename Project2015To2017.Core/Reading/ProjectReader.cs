@@ -27,7 +27,7 @@ namespace Project2015To2017.Reading
 			this.nuspecReader = new NuSpecReader(this.logger);
 			this.forceConversion = conversionOptions?.ForceOnUnsupportedProjects ?? false;
 			this.assemblyInfoReader = new AssemblyInfoReader(this.logger);
-			this.projectPropertiesReader = new ProjectPropertiesReader(this.logger, conversionOptions?.UnknownTargetFrameworkCallback);
+			this.projectPropertiesReader = new ProjectPropertiesReader(this.logger, conversionOptions?.UnknownTargetFrameworkCallback, conversionOptions);
 		}
 
 		public Project Read(string projectFilePath)

@@ -25,11 +25,14 @@ namespace Project2015To2017.Reading
 
 		private readonly ILogger logger;
 		private readonly UnknownTargetFrameworkCallback unknownTargetFrameworkCallback;
+		private readonly ConversionOptions conversionOptions;
 
-		public ProjectPropertiesReader(ILogger logger, UnknownTargetFrameworkCallback unknownTargetFrameworkCallback = null)
+		public ProjectPropertiesReader(ILogger logger, UnknownTargetFrameworkCallback unknownTargetFrameworkCallback = null,
+			ConversionOptions conversionOptions = null)
 		{
 			this.logger = logger ?? NoopLogger.Instance;
 			this.unknownTargetFrameworkCallback = unknownTargetFrameworkCallback;
+			this.conversionOptions = conversionOptions;
 		}
 
 		public void Read(Project project)
@@ -114,6 +117,19 @@ namespace Project2015To2017.Reading
 			targetFrameworkAll = project.PropertyAll("TargetFramework");
 			if (ParseFromProperty(ProcessTargetFramework))
 				return;
+
+			if (conversionOptions?.TargetFrameworks != null && conversionOptions.TargetFrameworks.Count > 0)
+			{
+				// The target frameworks were given explicitly (ConversionOptions.TargetFrameworks): there is nothing to ask or to report.
+				logger.LogDebug("Project {Project}: target frameworks not determinable from the project file, using the explicit ones: {TargetFrameworks}",
+					project.GetDisplayName(), string.Join(";", conversionOptions.TargetFrameworks));
+				foreach (var tfm in conversionOptions.TargetFrameworks)
+				{
+					project.TargetFrameworks.Add(tfm);
+				}
+
+				return;
+			}
 
 			if (unknownTargetFrameworkCallback == null)
 			{

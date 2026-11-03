@@ -69,7 +69,7 @@ It will provide `dotnet migrate-2017` command with a few tiny behavioral differe
 Most likely the only command you would use is the `wizard`, since it will execute all others in a way to achieve best user experience.
 
 ## Flags
-* `target-frameworks` will override the target framework on the outputted project file
+* `target-frameworks` will override the target framework on the outputted project file. Also accepted by `wizard` (#275), which in addition asks for target frameworks interactively (blank keeps the option value or each project's own); when given, projects whose framework cannot be determined are no longer reported or asked about. It applies to the migration step only, not to modernization
 * `force-transformations` allows specifying individual transforms to be run on the projects
 * `force` ignores checks like project type being supported and will attempt a conversion regardless. This includes the Entity Framework check: projects with EF older than 6.3 (or an EF reference of unknown version) or EDMX models are refused unless forced; EF 6.3+ converts with a warning, and a "Migrations" folder alone is not treated as Entity Framework
 * `keep-assembly-info` instructs the migrate logic to keep the assembly info file
