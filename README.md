@@ -1,4 +1,3 @@
-[![Build status](https://ci.appveyor.com/api/projects/status/bpo5n2yehpqrxbc4?svg=true)](https://ci.appveyor.com/project/hvanbakel/csprojtovs2017)
 [![NuGet Version](https://img.shields.io/nuget/v/Net4x.Project2015To2017.Base.svg?label=Nupkg%20Version)](https://www.nuget.org/packages/Net4x.Project2015To2017.Base)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/Net4x.Project2015To2017.Base.svg?label=Nupkg%20Downloads)](https://www.nuget.org/packages/Net4x.Project2015To2017.Base)
 [![VS15 Global Tool NuGet Version](https://img.shields.io/nuget/v/Net4x.Project2015To2017.Migrate2017.Tool.svg?label=Global%20Tool%20Version)](https://www.nuget.org/packages/Net4x.Project2015To2017.Migrate2017.Tool)
