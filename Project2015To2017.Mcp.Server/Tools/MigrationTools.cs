@@ -87,13 +87,16 @@ public sealed class MigrationTools
 		[Description("Force processing of otherwise-unsupported project types.")]
 		bool force = false,
 		[Description("Opt-in: remove assembly references whose HintPath is inside a packages/<Id>.<Version>/ folder when that package is referenced by the project. Can break projects whose assembly the package does not provide. Default false.")]
-		bool removePackageDllReferences = false)
+		bool removePackageDllReferences = false,
+		[Description("Opt-in: keep every explicit Compile item as written and set EnableDefaultCompileItems=false instead of relying on the SDK compile globs. Default false.")]
+		bool keepExplicitCompileItems = false)
 		=> Run(paths, () =>
 		{
 			var facility = new MigrationFacility(facilityLogger);
 			var options = MigrationServer.BuildOptions(targetFrameworks, force,
 				keepAssemblyInfo, appendTfmToOutputPath: !oldOutputPath,
-				removePackageDllReferences: removePackageDllReferences);
+				removePackageDllReferences: removePackageDllReferences,
+				keepExplicitCompileItems: keepExplicitCompileItems);
 			var writeOptions = new ProjectWriteOptions { MakeBackups = !noBackup };
 			facility.ExecuteMigrate(paths, Vs16TransformationSet.Instance, options, writeOptions,
 				new AnalysisOptions(Vs16DiagnosticSet.All));

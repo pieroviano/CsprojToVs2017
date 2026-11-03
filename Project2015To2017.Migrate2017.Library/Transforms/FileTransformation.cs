@@ -48,17 +48,29 @@ namespace Project2015To2017.Migrate2017.Transforms
 		};
 
 		private readonly ILogger logger;
+		private readonly bool keepExplicitCompileItems;
 
 		public FileTransformation(ILogger logger = null)
+			: this(logger, false)
+		{
+		}
+
+		/// <param name="logger">Logger, or null.</param>
+		/// <param name="keepExplicitCompileItems">
+		/// Opt-in (<see cref="ConversionOptions.KeepExplicitCompileItems"/>, #270): keep every explicit
+		/// <c>Compile</c> item as written and set <c>EnableDefaultCompileItems=false</c> instead of relying on the SDK globs.
+		/// </param>
+		public FileTransformation(ILogger logger, bool keepExplicitCompileItems)
 		{
 			this.logger = logger ?? NoopLogger.Instance;
+			this.keepExplicitCompileItems = keepExplicitCompileItems;
 		}
 
 		public void Transform(Project definition)
 		{
 			var (keepItems, removeQueue) = definition.ItemGroups
 				.SelectMany(x => x.Elements())
-				.Split(x => KeepFileInclusion(x, definition));
+				.Split(x => KeepFileInclusion(x, definition, keepExplicitCompileItems));
 
 			// For all retained Page, Content, etc that have .cs extension we get file paths.
 			// For all these paths we add <Compile Remove="(path)" />.
@@ -136,7 +148,13 @@ namespace Project2015To2017.Migrate2017.Transforms
 				}
 			}
 
-			if (otherIncludedFilesMatchingWildcard.Length > 0)
+			if (keepExplicitCompileItems)
+			{
+				// No Compile glob is active, so there is nothing to remove from it
+				definition.SetProperty("EnableDefaultCompileItems", "false");
+				logger.LogDebug("Project {Project}: explicit Compile items kept, EnableDefaultCompileItems set to false", definition.GetDisplayName());
+			}
+			else if (otherIncludedFilesMatchingWildcard.Length > 0)
 			{
 				var itemGroup = new XElement(definition.XmlNamespace + "ItemGroup");
 				foreach (var otherIncludeMatchingWildcard in otherIncludedFilesMatchingWildcard)
@@ -164,7 +182,7 @@ namespace Project2015To2017.Migrate2017.Transforms
 			logger.LogDebug("Removed {Count} include items thanks to Microsoft.NET.Sdk defaults", count);
 		}
 
-		private static bool KeepFileInclusion(XElement x, Project project)
+		private static bool KeepFileInclusion(XElement x, Project project, bool keepExplicitCompileItems)
 		{
 			var tagName = x.Name.LocalName;
 			var include = x.Attribute("Include")?.Value;
@@ -174,6 +192,9 @@ namespace Project2015To2017.Migrate2017.Transforms
 			{
 				case "Import"
 					when include != null:
+					return true;
+				case "Compile"
+					when keepExplicitCompileItems:
 					return true;
 				case "Compile":
 				case "EmbeddedResource"
@@ -215,13 +236,37 @@ namespace Project2015To2017.Migrate2017.Transforms
 				return false;
 			}
 
-			var isNotLinkedElement = x.Elements().FirstOrDefault(a => a.Name.LocalName == "Link") == null;
-			if (tagName == "None" && include.EndsWith(".config", StringComparison.OrdinalIgnoreCase) && isNotLinkedElement)
+			if (tagName == "None" && include.EndsWith(".config", StringComparison.OrdinalIgnoreCase))
 			{
-				return false;
+				// A plain config file is a None item by default; but one with CopyToOutputDirectory, Link, ... (#251)
+				// carries information the SDK defaults do not provide, so it must survive.
+				if (!HasMeaningfulMetadata(x))
+				{
+					return false;
+				}
+
+				// Inside the project folder the None glob already includes the file: only add the metadata to it
+				if (!include.Contains("*") && IsInsideProjectFolder(project, include) && x.Elements().All(a => a.Name.LocalName != "Link"))
+				{
+					x.ReplaceAttributes(x.Attributes().Where(a => a.Name != "Include").Concat(new[] { new XAttribute("Update", include) }));
+				}
 			}
 
 			return true;
+		}
+
+		/// <summary>True if the item has anything beyond the default <c>SubType=Designer</c> that VS writes for config files.</summary>
+		private static bool HasMeaningfulMetadata(XElement item)
+		{
+			return item.Attributes().Any(a => a.Name != "Include")
+				|| item.Elements().Any(e => !(e.Name.LocalName == "SubType"
+					&& string.Equals(e.Value.Trim(), "Designer", StringComparison.OrdinalIgnoreCase)));
+		}
+
+		private static bool IsInsideProjectFolder(Project project, string include)
+		{
+			var projectFolder = project.ProjectFolder.FullName.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+			return Path.GetFullPath(Path.Combine(projectFolder, include.UnescapeMSBuild())).StartsWith(projectFolder, StringComparison.OrdinalIgnoreCase);
 		}
 
 		private static bool IsWildcardMatchedFile(
@@ -298,22 +343,9 @@ namespace Project2015To2017.Migrate2017.Transforms
 
 		private static bool EmbeddedResourceChildrenVerification(XElement item)
 		{
-			var nameSet = new HashSet<string>(item.Elements().Select(x => x.Name.LocalName));
-
-			if (nameSet.Contains("Generator"))
-			{
-				var value = item.Element(item.Name.Namespace + "Generator")?.Value;
-				if (value != "ResXFileCodeGenerator")
-				{
-					return false;
-				}
-
-				nameSet.Remove("Generator");
-			}
-
-			nameSet.Remove("LastGenOutput");
-
-			return nameSet.Count == 0;
+			// The SDK adds no custom tool to .resx files, so Generator (ResXFileCodeGenerator,
+			// PublicResXFileCodeGenerator, ...) and LastGenOutput are never defaults: any metadata must survive (#313).
+			return !item.Elements().Any();
 		}
 	}
 }

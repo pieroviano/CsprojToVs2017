@@ -78,6 +78,15 @@ namespace Project2015To2017.Migrate2017.Transforms
 			{
 				if (fileName.EndsWith(".Designer.cs", StringComparison.OrdinalIgnoreCase))
 				{
+					// The output of a .resx/.settings generator is nested under its source via DependentUpon (#313)
+					var dependentUpon = x.Element(x.Name.Namespace + "DependentUpon")?.Value;
+					if (dependentUpon != null
+						&& (dependentUpon.EndsWith(".resx", StringComparison.OrdinalIgnoreCase)
+							|| dependentUpon.EndsWith(".settings", StringComparison.OrdinalIgnoreCase)))
+					{
+						return false;
+					}
+
 					var autoGen = x.Element("AutoGen")?.Value ?? "true";
 					if (!string.Equals(autoGen, "true", StringComparison.OrdinalIgnoreCase))
 					{
@@ -112,11 +121,10 @@ namespace Project2015To2017.Migrate2017.Transforms
 
 			if (tagLocalName == "None" && fileName.EndsWith(".settings", StringComparison.OrdinalIgnoreCase))
 			{
-				var generator = x.Element("Generator")?.Value ?? "SettingsSingleFileGenerator";
-				var lastGenOutput = x.Element("LastGenOutput")?.Value ?? ".cs";
-
-				return string.Equals(generator, "SettingsSingleFileGenerator")
-					   && lastGenOutput.EndsWith(".cs", StringComparison.OrdinalIgnoreCase);
+				// The SDK does not run SettingsSingleFileGenerator on its own: an item that names a
+				// generator or its output must survive (#313); only a bare .settings item is a default.
+				var ns = x.Name.Namespace;
+				return x.Element(ns + "Generator") == null && x.Element(ns + "LastGenOutput") == null;
 			}
 
 			return include.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase);

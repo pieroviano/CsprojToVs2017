@@ -124,7 +124,7 @@ by project type GUID) instead of forcing everything into `Microsoft.NET.Sdk`.
 
 Diagnostics are a separate pass over the same `Project` objects: `DiagnosticBase` implementations
 gathered into a `DiagnosticSet`, run by `Analyzer<TReporter, TReporterOptions>` and surfaced through
-`LoggerReporter`. Codes are `W0xx`, numbered by concern — `W001`/`W002`/`W010`/`W011` in Core,
+`LoggerReporter`. Codes are `W0xx`, numbered by concern — `W001`/`W002`/`W010`–`W013` in Core,
 `W020`–`W021` (modern issues) and `W030`–`W034` (modernization tips) in the VS15 library.
 `Vs16DiagnosticSet.All` currently just unions `Vs15DiagnosticSet.All`.
 

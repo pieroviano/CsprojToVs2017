@@ -8,6 +8,9 @@ namespace Project2015To2017.Analysis
 {
 	public abstract class DiagnosticBase : IEquatable<DiagnosticBase>, IDiagnostic
 	{
+		/// <summary>Where the diagnostic codes are documented (README, "Diagnostics" section); appended to reported diagnostics.</summary>
+		public const string DocumentationUrl = "https://github.com/pieroviano/CsprojToVs2017#diagnostics";
+
 		public uint Id { get; }
 		public string DiagnosticCode { get; }
 

@@ -39,7 +39,7 @@ namespace Project2015To2017.Migrate2019.Library
 				new AssemblyFilterHintedPackageReferencesTransformation(),
 				new AssemblyFilterDefaultTransformation(),
 				new ImportsTargetsFilterPackageReferencesTransformation(),
-				new FileTransformation(logger),
+				new FileTransformation(logger, conversionOptions.KeepExplicitCompileItems),
 				new XamlPagesTransformation(logger),
 				new BrokenHookTargetsTransformation(logger),
 			};

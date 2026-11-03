@@ -72,7 +72,7 @@ VS15 set.
 ## Diagnostics
 
 `Vs16DiagnosticSet.All` is currently the whole of `Vs15DiagnosticSet.All`: the core diagnostics
-(`W001`, `W002`, `W010`, `W011`) plus `W020`–`W021` and `W030`–`W034`. See the
+(`W001`, `W002`, `W010`–`W013`) plus `W020`–`W021` and `W030`–`W034`. See the
 `Net4x.Project2015To2017.Migrate2017.Library` readme for the table.
 
 ## Custom transformations

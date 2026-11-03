@@ -9,6 +9,8 @@ namespace Project2015To2017.Analysis
 		public static readonly IDiagnostic W002 = new W002MissingProjectFileDiagnostic();
 		public static readonly IDiagnostic W010 = new W010ConfigurationsMismatchDiagnostic();
 		public static readonly IDiagnostic W011 = new W011UnsupportedConditionalDiagnostic();
+		public static readonly IDiagnostic W012 = new W012ExcludedFilesDiagnostic();
+		public static readonly IDiagnostic W013 = new W013NuspecVersionRangesDiagnostic();
 
 		public static readonly DiagnosticSet NoneDefault = new DiagnosticSet();
 
@@ -22,6 +24,8 @@ namespace Project2015To2017.Analysis
 		{
 			W010,
 			W011,
+			W012,
+			W013,
 		};
 
 		public static readonly DiagnosticSet All = new DiagnosticSet();

@@ -40,7 +40,7 @@ namespace Project2015To2017.Tests
             var transformation = new FileTransformation();
             transformation.Transform(project);
             var includeItems = project.ItemGroups.SelectMany(x => x.Elements()).ToImmutableList();
-            Assert.Equal(39, includeItems.Count);
+            Assert.Equal(41, includeItems.Count); // #313: the two Resources.resx items with a Generator are kept
             Assert.Equal(12, includeItems.Count(x => x.Name.LocalName == "Reference"));
             Assert.Equal(7, includeItems.Count(x => x.Name.LocalName == "Import"));
             Assert.Equal(0, includeItems.Count(x => x.Name.LocalName == "Import" && x.Attribute("Include") == null));
@@ -51,7 +51,7 @@ namespace Project2015To2017.Tests
             Assert.Equal(5, includeItems.Count(x => x.Name.LocalName == "Compile" && x.Attribute("Update") != null));
             Assert.Equal(4, includeItems.Count(x => x.Name.LocalName == "Compile" && x.Attribute("Include") != null));
             Assert.Equal(2, includeItems.Count(x => x.Name.LocalName == "Compile" && x.Attribute("Remove") != null));
-            Assert.Equal(3, includeItems.Count(x => x.Name.LocalName == "EmbeddedResource")); // #73 include things that are not ending in .resx
+            Assert.Equal(5, includeItems.Count(x => x.Name.LocalName == "EmbeddedResource")); // #73 include things that are not ending in .resx; #313 plus the two .resx with Generator/LastGenOutput
             Assert.Equal(0, includeItems.Count(x => x.Name.LocalName == "Content"));
             Assert.Equal(1, includeItems.Count(x => x.Name.LocalName == "None"));
             Assert.Equal(0, includeItems.Count(x => x.Name.LocalName == "Analyzer"));

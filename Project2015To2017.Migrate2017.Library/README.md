@@ -52,6 +52,7 @@ reference filters (`AssemblyFilterPackageReferencesTransformation`,
 * `TestProjectPackageReferenceTransformation` never adds a package already referenced, replaces the legacy
   `Microsoft.VisualStudio.QualityTools.UnitTestFramework` reference with the MSTest packages, and leaves Coded UI
   test projects untouched (warning logged).
+* `FileTransformation` keeps `None` config files that carry metadata (`CopyToOutputDirectory`, `Link`, ...; inside the project as `Update`), and `.resx`/`.settings` items with `Generator`/`LastGenOutput`. With `ConversionOptions.KeepExplicitCompileItems` (default `false`) it keeps all explicit `Compile` items and sets `EnableDefaultCompileItems=false`.
 * `AssemblyFilterPackageVersionedHintPathTransformation` is added only when `ConversionOptions.RemovePackageDllReferences`
   is `true` (default `false`): it removes `Reference` items hinting into `packages/<Id>.<Version>/` of a package the project references.
 

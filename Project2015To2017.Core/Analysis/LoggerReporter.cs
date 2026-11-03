@@ -45,6 +45,7 @@ namespace Project2015To2017.Analysis
 					break;
 			}
 
+			message += Environment.NewLine + "See " + DiagnosticBase.DocumentationUrl;
 			this.logger.LogInformation(consoleHeader + Environment.NewLine + message);
 		}
 	}

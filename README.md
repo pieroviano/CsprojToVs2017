@@ -75,6 +75,7 @@ Most likely the only command you would use is the `wizard`, since it will execut
 * `keep-assembly-info` instructs the migrate logic to keep the assembly info file
 * `old-output-path` will set `AppendTargetFrameworkToOutputPath` in converted project file
 * `remove-package-dll-references` (opt-in, `migrate` only, not in the wizard) removes `<Reference>` items whose `HintPath` is inside `packages/<Id>.<Version>/` when package `<Id>` is referenced by the project (packages.config or PackageReference), even outside the configured NuGet packages folder. Can break projects whose assembly the package does not provide.
+* `keep-compile-items` (opt-in, `migrate` only, not in the wizard) keeps every explicit `<Compile>` item of the old project as written and sets `EnableDefaultCompileItems` to `false`, instead of replacing them with the SDK compile glob (#270). `EmbeddedResource`/`None` globs stay on.
 * `no-backup` do not create a backup folder (e.g. when your solution is under source control)
 
 Not all flags are supported by all commands, verify help output of the command to learn which options apply to the particular command.
@@ -171,3 +172,16 @@ facility.ExecuteMigrate(
     resultTransforms
 );
 ```
+
+## Diagnostics
+
+`evaluate`, `analyze` and the check after `migrate` report these codes. Each message ends with a link to this section.
+
+| Code | Meaning |
+|------|---------|
+| `W001` / `W002` | Unsupported project type / project file from the solution is missing |
+| `W010` / `W011` | Configurations or platforms not listed in `$(Configurations)`/`$(Platforms)` / unsupported condition expression |
+| `W012` | A source file that was not in the original project is kept out of the build by a `<Compile Remove>` the conversion added (the new default glob would compile it): delete it or include it on purpose. Files covered by a wildcard `Compile Include` of the old project are never reported |
+| `W013` | A nuspec dependency has a version range such as `[2.1, 3)`; it becomes the `PackageReference` version and the NuGet UI overwrites it on update, so re-check the range after updates |
+| `W020`-`W021` | `Microsoft.CSharp` / `System.*` NuGet packages that are redundant on modern projects |
+| `W030`-`W034` | Modernization tips: debug types, MSBuild SDK version, old `LangVersion`, PCL profiles, reference aliases |

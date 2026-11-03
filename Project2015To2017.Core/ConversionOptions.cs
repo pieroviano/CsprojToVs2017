@@ -68,5 +68,13 @@ namespace Project2015To2017
 		/// Can break projects whose referenced assembly is not provided by the package. Default false.
 		/// </summary>
 		public bool RemovePackageDllReferences { get; set; }
+
+		/// <summary>
+		/// Opt-in (#270). Keep every explicit <c>Compile</c> item of the source project as written and set
+		/// <c>EnableDefaultCompileItems=false</c> in the converted project, instead of replacing them with the SDK
+		/// compile glob (only <c>Compile</c> is switched off, so EmbeddedResource/None globs and the removal of
+		/// default .resx items keep working). Default false.
+		/// </summary>
+		public bool KeepExplicitCompileItems { get; set; }
 	}
 }
