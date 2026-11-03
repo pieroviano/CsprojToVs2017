@@ -24,6 +24,12 @@ namespace Project2015To2017.Migrate2017.Tool
 					"Preserve legacy behavior by not creating a subfolder with the target framework in the output path."),
 				Create.Option("-kc|--keep-compile-items",
 					"Keep every explicit Compile item as written and set EnableDefaultCompileItems=false instead of relying on the SDK compile globs. Opt-in."),
+				Create.Option("-ia|--ignore-assembly-attribute",
+					"Drop an assembly attribute (e.g. AssemblyTitle, with or without the Attribute suffix) instead of moving it to the project file; " +
+					"the SDK default then applies when GenerateAssemblyInfo is on (e.g. AssemblyTitle defaults to the project name). " +
+					"Specify multiple times for multiple attributes. Opt-in.",
+					Accept.OneOrMoreArguments()
+						.With("Assembly attribute names to drop", "names")),
 				Create.Option("-rp|--remove-package-dll-references",
 					"Remove assembly references whose HintPath is inside a packages/<Id>.<Version>/ folder when that package is referenced by the project, " +
 					"even outside the configured NuGet packages folder. Opt-in: can break projects whose assembly the package does not provide."),

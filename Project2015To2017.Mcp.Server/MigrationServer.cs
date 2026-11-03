@@ -16,7 +16,8 @@ internal static class MigrationServer
 		bool keepAssemblyInfo,
 		bool appendTfmToOutputPath,
 		bool removePackageDllReferences = false,
-		bool keepExplicitCompileItems = false)
+		bool keepExplicitCompileItems = false,
+		string[]? ignoredAssemblyAttributes = null)
 	{
 		var options = new ConversionOptions
 		{
@@ -26,6 +27,7 @@ internal static class MigrationServer
 			AppendTargetFrameworkToOutputPath = appendTfmToOutputPath,
 			RemovePackageDllReferences = removePackageDllReferences,
 			KeepExplicitCompileItems = keepExplicitCompileItems,
+			IgnoredAssemblyAttributes = ignoredAssemblyAttributes ?? Array.Empty<string>(),
 		};
 
 		// Used whenever a project's target framework cannot be determined (e.g. an

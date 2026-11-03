@@ -78,6 +78,7 @@ parameters as `analyze`.
 | `oldOutputPath` | `bool` | `false` | Do not append the target framework to the output path |
 | `removePackageDllReferences` | `bool` | `false` | Opt-in: remove `Reference` items hinting into `packages/<Id>.<Version>/` of a package the project references (`migrate` only) |
 | `keepExplicitCompileItems` | `bool` | `false` | Opt-in: keep explicit `Compile` items and set `EnableDefaultCompileItems=false` (`migrate` only) |
+| `ignoreAssemblyAttributes` | `string[]` | `null` | Opt-in: assembly attribute names to drop instead of moving them to the project file; the SDK default applies (`migrate` only) |
 | `force` | `bool` | `false` | Process project types otherwise considered unsupported |
 
 The interactive `wizard` flow of the CLI is deliberately **not** exposed — it requires a human at a

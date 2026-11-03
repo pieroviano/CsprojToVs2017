@@ -11,13 +11,75 @@ namespace Project2015To2017.Transforms
 	{
 		private readonly ILogger logger;
 
-		public AssemblyAttributeTransformation(ILogger logger, bool keepAssemblyInfoFile = false)
+		/// <summary>
+		/// Attribute names (without the "Attribute" suffix) that can be ignored, with the action that drops the attribute
+		/// from the AssemblyInfo model and the name of the project property it would otherwise be moved to.
+		/// </summary>
+		private static readonly Dictionary<string, (System.Action<AssemblyAttributes> drop, string property)> IgnorableAttributes =
+			new Dictionary<string, (System.Action<AssemblyAttributes>, string)>(System.StringComparer.OrdinalIgnoreCase)
+			{
+				{ "AssemblyTitle", (a => a.Title = null, "AssemblyTitle") },
+				{ "AssemblyCompany", (a => a.Company = null, "Company") },
+				{ "AssemblyProduct", (a => a.Product = null, "Product") },
+				{ "AssemblyCopyright", (a => a.Copyright = null, "Copyright") },
+				{ "AssemblyDescription", (a => a.Description = null, "Description") },
+				{ "AssemblyTrademark", (a => a.Trademark = null, null) },
+				{ "AssemblyCulture", (a => a.Culture = null, null) },
+				{ "AssemblyConfiguration", (a => a.Configuration = null, null) },
+				{ "NeutralResourcesLanguage", (a => a.NeutralLanguage = null, "NeutralLanguage") },
+				{ "AssemblyVersion", (a => a.Version = null, "AssemblyVersion") },
+				{ "AssemblyFileVersion", (a => a.FileVersion = null, "FileVersion") },
+				{ "AssemblyInformationalVersion", (a => a.InformationalVersion = null, "Version") },
+			};
+
+		public AssemblyAttributeTransformation(ILogger logger, bool keepAssemblyInfoFile = false,
+			IReadOnlyCollection<string> ignoredAttributes = null)
 		{
 			this.logger = logger;
 			this.KeepAssemblyInfoFile = keepAssemblyInfoFile;
+			this.IgnoredAttributes = ignoredAttributes ?? new string[0];
 		}
 
 		public bool KeepAssemblyInfoFile { get; }
+
+		/// <summary>
+		/// Assembly attribute names (with or without the "Attribute" suffix, case-insensitive) that are dropped
+		/// instead of being moved into the project file. See <see cref="ConversionOptions.IgnoredAssemblyAttributes"/>.
+		/// </summary>
+		public IReadOnlyCollection<string> IgnoredAttributes { get; }
+
+		private static string NormalizeAttributeName(string name)
+		{
+			name = (name ?? string.Empty).Trim();
+			return name.EndsWith("Attribute", System.StringComparison.OrdinalIgnoreCase) && name.Length > "Attribute".Length
+				? name.Substring(0, name.Length - "Attribute".Length)
+				: name;
+		}
+
+		/// <summary>Drops the ignored attributes from the model and returns the project property names that must not be emitted.</summary>
+		private HashSet<string> ApplyIgnoredAttributes(Project definition)
+		{
+			var ignoredProperties = new HashSet<string>();
+			foreach (var requested in IgnoredAttributes)
+			{
+				var name = NormalizeAttributeName(requested);
+				if (!IgnorableAttributes.TryGetValue(name, out var entry))
+				{
+					logger.LogWarning(
+						"Project '{ProjectName}': cannot ignore assembly attribute '{Attribute}', supported names are: {Known}",
+						definition.GetDisplayName(), requested, string.Join(", ", IgnorableAttributes.Keys));
+					continue;
+				}
+
+				entry.drop(definition.AssemblyAttributes);
+				if (entry.property != null)
+				{
+					ignoredProperties.Add(entry.property);
+				}
+			}
+
+			return ignoredProperties;
+		}
 
 		public void Transform(Project definition)
 		{
@@ -40,12 +102,23 @@ namespace Project2015To2017.Transforms
 
 			if (!this.KeepAssemblyInfoFile)
 			{
+				var contentsBefore = definition.AssemblyAttributes.FileContents.ToFullString();
+				var ignoredProperties = ApplyIgnoredAttributes(definition);
+				var ignoredSomething = contentsBefore != definition.AssemblyAttributes.FileContents.ToFullString();
+				var nodes = AssemblyAttributeNodes(definition.AssemblyAttributes, definition.PackageConfiguration, logger, definition.GetDisplayName(),
+					ignoredSomething);
 				definition.AssemblyAttributeProperties = definition.AssemblyAttributeProperties
-					.Concat(AssemblyAttributeNodes(definition.AssemblyAttributes, definition.PackageConfiguration, logger, definition.GetDisplayName()))
+					.Concat(nodes.Where(x => !ignoredProperties.Contains(x.Name.LocalName)))
 					.ToArray();
 			}
 			else
 			{
+				if (IgnoredAttributes.Count > 0)
+				{
+					logger.LogWarning("Project '{ProjectName}': ignored assembly attributes are not applied because the AssemblyInfo file is kept",
+						definition.GetDisplayName());
+				}
+
 				logger.LogInformation("Keep AssemblyInfo");
 				definition.AssemblyAttributeProperties = new[] { new XElement("GenerateAssemblyInfo", "false") };
 			}
@@ -88,7 +161,7 @@ namespace Project2015To2017.Transforms
 			return !file.Members.Any() && !file.AttributeLists.Any();
 		}
 
-		private static IReadOnlyList<XElement> AssemblyAttributeNodes(AssemblyAttributes assemblyAttributes, PackageConfiguration packageConfig, ILogger logger, string projectName)
+		private static IReadOnlyList<XElement> AssemblyAttributeNodes(AssemblyAttributes assemblyAttributes, PackageConfiguration packageConfig, ILogger logger, string projectName, bool ignoredAny)
 		{
 			logger.LogDebug("Moving attributes from AssemblyInfo to project file");
 
@@ -97,7 +170,7 @@ namespace Project2015To2017.Transforms
 
 			var childNodes = otherProperties.Concat(versioningProperties).ToArray();
 
-			if (childNodes.Length == 0)
+			if (childNodes.Length == 0 && !ignoredAny)
 			{
 				//Assume that the assembly info is coming from another file
 				//which we don't have sight of so leave it up to consumer to

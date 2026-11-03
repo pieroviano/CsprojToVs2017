@@ -76,5 +76,14 @@ namespace Project2015To2017
 		/// default .resx items keep working). Default false.
 		/// </summary>
 		public bool KeepExplicitCompileItems { get; set; }
+
+		/// <summary>
+		/// Opt-in (#231). Names of assembly attributes (e.g. <c>AssemblyTitle</c>, with or without the
+		/// <c>Attribute</c> suffix, case-insensitive) that are dropped instead of being moved into the project file.
+		/// A dropped attribute is neither written to the project nor left in the AssemblyInfo file, so the SDK's own
+		/// default applies when <c>GenerateAssemblyInfo</c> is on (for example <c>AssemblyTitle</c> defaults to the project name).
+		/// Unknown names are logged as warnings. Has no effect together with <see cref="KeepAssemblyInfo"/>. Default empty.
+		/// </summary>
+		public IReadOnlyList<string> IgnoredAssemblyAttributes { get; set; } = ImmutableArray<string>.Empty;
 	}
 }

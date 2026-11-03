@@ -89,14 +89,17 @@ public sealed class MigrationTools
 		[Description("Opt-in: remove assembly references whose HintPath is inside a packages/<Id>.<Version>/ folder when that package is referenced by the project. Can break projects whose assembly the package does not provide. Default false.")]
 		bool removePackageDllReferences = false,
 		[Description("Opt-in: keep every explicit Compile item as written and set EnableDefaultCompileItems=false instead of relying on the SDK compile globs. Default false.")]
-		bool keepExplicitCompileItems = false)
+		bool keepExplicitCompileItems = false,
+		[Description("Opt-in: assembly attribute names (e.g. [\"AssemblyTitle\"], with or without the Attribute suffix) to drop instead of moving them to the project file; the SDK default applies when GenerateAssemblyInfo is on. Default none.")]
+		string[]? ignoreAssemblyAttributes = null)
 		=> Run(paths, () =>
 		{
 			var facility = new MigrationFacility(facilityLogger);
 			var options = MigrationServer.BuildOptions(targetFrameworks, force,
 				keepAssemblyInfo, appendTfmToOutputPath: !oldOutputPath,
 				removePackageDllReferences: removePackageDllReferences,
-				keepExplicitCompileItems: keepExplicitCompileItems);
+				keepExplicitCompileItems: keepExplicitCompileItems,
+				ignoredAssemblyAttributes: ignoreAssemblyAttributes);
 			var writeOptions = new ProjectWriteOptions { MakeBackups = !noBackup };
 			facility.ExecuteMigrate(paths, Vs16TransformationSet.Instance, options, writeOptions,
 				new AnalysisOptions(Vs16DiagnosticSet.All));

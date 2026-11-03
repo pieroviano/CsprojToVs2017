@@ -106,6 +106,10 @@ namespace Project2015To2017.Migrate2017.Tool
 					conversionOptions.RemovePackageDllReferences = command.ValueOrDefault<bool>("remove-package-dll-references");
 					conversionOptions.KeepExplicitCompileItems = command.ValueOrDefault<bool>("keep-compile-items");
 
+					var ignoredAttributes = command.ValueOrDefault<string[]>("ignore-assembly-attribute");
+					if (ignoredAttributes != null)
+						conversionOptions.IgnoredAssemblyAttributes = ignoredAttributes;
+
 					var forceTransformations = command.ValueOrDefault<string[]>("force-transformations");
 					if (forceTransformations != null)
 						conversionOptions.ForceDefaultTransforms = forceTransformations;

@@ -76,6 +76,7 @@ Most likely the only command you would use is the `wizard`, since it will execut
 * `old-output-path` will set `AppendTargetFrameworkToOutputPath` in converted project file
 * `remove-package-dll-references` (opt-in, `migrate` only, not in the wizard) removes `<Reference>` items whose `HintPath` is inside `packages/<Id>.<Version>/` when package `<Id>` is referenced by the project (packages.config or PackageReference), even outside the configured NuGet packages folder. Can break projects whose assembly the package does not provide.
 * `keep-compile-items` (opt-in, `migrate` only, not in the wizard) keeps every explicit `<Compile>` item of the old project as written and sets `EnableDefaultCompileItems` to `false`, instead of replacing them with the SDK compile glob (#270). `EmbeddedResource`/`None` globs stay on.
+* `ignore-assembly-attribute` (opt-in, `migrate` only, repeatable) drops the named assembly attribute (e.g. `AssemblyTitle`, with or without `Attribute`, case-insensitive) instead of moving it to the project file (#231). It is not left in AssemblyInfo either, so the SDK default applies when `GenerateAssemblyInfo` is on, for example `AssemblyTitle` defaults to the project name. Unknown names are logged as warnings. Linked/shared AssemblyInfo files are never touched.
 * `no-backup` do not create a backup folder (e.g. when your solution is under source control)
 
 Not all flags are supported by all commands, verify help output of the command to learn which options apply to the particular command.
