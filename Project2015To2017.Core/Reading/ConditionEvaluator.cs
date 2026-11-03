@@ -154,14 +154,16 @@ namespace Project2015To2017.Reading
 
 		public static Dictionary<string, List<string>> GetConditionValues(ConditionEvaluationStateImpl state)
 		{
-			if (state.Evaluated)
+			// cached states are shared between threads and evaluated lazily
+			lock (CacheLock)
 			{
+				if (!state.Evaluated)
+				{
+					state.Evaluate();
+				}
+
 				return state.ConditionedPropertiesInProject;
 			}
-
-			state.Evaluate();
-
-			return state.ConditionedPropertiesInProject;
 		}
 
 		internal static ConditionEvaluationStateImpl GetConditionState(string condition)
@@ -171,23 +173,27 @@ namespace Project2015To2017.Reading
 				condition = condition.Trim();
 			}
 
-			if (TryGetCachedOrCreateState(condition, out var state))
+			// a state is published to the cache before it is parsed, so creation and parsing must be one atomic step
+			lock (CacheLock)
 			{
+				if (TryGetCachedOrCreateState(condition, out var state))
+				{
+					return state;
+				}
+
+				var parser = new Parser();
+				try
+				{
+					state.Node = parser.Parse(condition, ParserOptions.AllowAll);
+					state.UnsupportedNodes = UnsupportedVisitor(state.Node).ToImmutableArray();
+				}
+				catch (Exception)
+				{
+					// ignored
+				}
+
 				return state;
 			}
-
-			var parser = new Parser();
-			try
-			{
-				state.Node = parser.Parse(condition, ParserOptions.AllowAll);
-				state.UnsupportedNodes = UnsupportedVisitor(state.Node).ToImmutableArray();
-			}
-			catch (Exception)
-			{
-				// ignored
-			}
-
-			return state;
 		}
 
 		private static IEnumerable<OperatorExpressionNode> UnsupportedVisitor(GenericExpressionNode node)
