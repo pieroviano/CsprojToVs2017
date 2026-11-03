@@ -17,6 +17,7 @@ There are a number of things [that VS2017+ handles differently](http://www.natem
 2. A more succinct way of defining project references
 3. A more succinct way of handling NuGet package references
 4. Moving some of the attributes that used to be defined in AssemblyInfo.cs into the project file
+   When a project has several assembly info files (e.g. a linked, shared `GlobalAssemblyInfo.cs` plus its own `AssemblyInfo.cs`), they are left untouched and `GenerateAssemblyInfo` is set to `false`; the shared file is never rewritten or deleted
 5. Defining the NuGet package definition as part of the project file
 6. Turning `PreBuildEvent` / `PostBuildEvent` properties into `Exec` targets (`$(ProjectDir)`-style macros do not expand in the property form); empty events are dropped
 
