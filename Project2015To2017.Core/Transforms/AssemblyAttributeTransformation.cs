@@ -31,6 +31,13 @@ namespace Project2015To2017.Transforms
 				return;
 			}
 
+			if (definition.AssemblyAttributeProperties.Count > 0)
+			{
+				// Already applied to this Project instance (it was run through the pipeline again, e.g. via a project cache);
+				// adding the properties again would repeat them in the primary property group.
+				return;
+			}
+
 			if (!this.KeepAssemblyInfoFile)
 			{
 				definition.AssemblyAttributeProperties = definition.AssemblyAttributeProperties
