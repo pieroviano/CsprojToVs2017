@@ -11,10 +11,14 @@ namespace Project2015To2017.Reading
 {
 	public sealed class ProjectPropertiesReader
 	{
-		private static readonly string[] RemoveMSBuildImports =
+		// Language targets come from the project SDK in SDK-style projects, so the legacy imports are dropped.
+		// (F# is not listed: its Microsoft.FSharp.Targets import location varies per installation/version.)
+		private static readonly HashSet<string> RemoveMSBuildImports = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 		{
 			@"$(MSBuildToolsPath)\Microsoft.CSharp.targets",
 			@"$(MSBuildBinPath)\Microsoft.CSharp.targets",
+			@"$(MSBuildToolsPath)\Microsoft.VisualBasic.targets",
+			@"$(MSBuildBinPath)\Microsoft.VisualBasic.targets",
 			@"$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props",
 		};
 		private static readonly Guid TestProjectTypeGuid = Guid.ParseExact("3AC096D0-A1C2-E12C-1390-A8335801FDAB", "D");
@@ -85,7 +89,7 @@ namespace Project2015To2017.Reading
 
 			project.Imports = project.ProjectDocument.Root
 				.Elements(project.XmlNamespace + "Import")
-				.Where(x => !RemoveMSBuildImports.Contains(x.Attribute("Project")?.Value))
+				.Where(x => !RemoveMSBuildImports.Contains(x.Attribute("Project")?.Value?.Trim() ?? string.Empty))
 				.ToArray();
 
 			project.Targets = project.ProjectDocument.Root
