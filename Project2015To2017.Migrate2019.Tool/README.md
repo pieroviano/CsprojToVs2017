@@ -63,6 +63,7 @@ The tool:
 | `-a\|--keep-assembly-info` | `migrate`, `evaluate`, `wizard` | Keep `AssemblyInfo.cs` instead of folding attributes into the project file |
 | `-o\|--old-output-path` | `migrate` | Do not append the target framework to the output path |
 | `-kc|--keep-compile-items` | `migrate` | Opt-in: keep every explicit `Compile` item as written and set `EnableDefaultCompileItems=false` instead of relying on the SDK compile globs |
+| `-ss|--skip-sdk-projects` | `migrate` | Opt-in: skip projects that are already SDK-style (logged as information naming the project); by default they are processed again (clean-up, simplification) |
 | `-ia|--ignore-assembly-attribute <names>` | `migrate` | Opt-in: drop an assembly attribute (e.g. `AssemblyTitle`; with or without `Attribute`, case-insensitive) instead of moving it to the project file; not written anywhere, so the SDK default applies when `GenerateAssemblyInfo` is on (e.g. `AssemblyTitle` defaults to the project name). Unknown names warn. Ignored with `-a` |
 | `-rp\|--remove-package-dll-references` | `migrate` | Opt-in: remove `Reference` items hinting into `packages/<Id>.<Version>/` of a package the project references, even outside the configured packages folder |
 | `-n\|--no-backup` | `migrate` | Skip creating the `Backup` directory (useful when the solution is under source control) |

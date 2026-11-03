@@ -91,7 +91,9 @@ public sealed class MigrationTools
 		[Description("Opt-in: keep every explicit Compile item as written and set EnableDefaultCompileItems=false instead of relying on the SDK compile globs. Default false.")]
 		bool keepExplicitCompileItems = false,
 		[Description("Opt-in: assembly attribute names (e.g. [\"AssemblyTitle\"], with or without the Attribute suffix) to drop instead of moving them to the project file; the SDK default applies when GenerateAssemblyInfo is on. Default none.")]
-		string[]? ignoreAssemblyAttributes = null)
+		string[]? ignoreAssemblyAttributes = null,
+		[Description("Opt-in: skip projects that are already SDK-style (an information message names each). Default false: they are processed again.")]
+		bool skipSdkProjects = false)
 		=> Run(paths, () =>
 		{
 			var facility = new MigrationFacility(facilityLogger);
@@ -99,7 +101,8 @@ public sealed class MigrationTools
 				keepAssemblyInfo, appendTfmToOutputPath: !oldOutputPath,
 				removePackageDllReferences: removePackageDllReferences,
 				keepExplicitCompileItems: keepExplicitCompileItems,
-				ignoredAssemblyAttributes: ignoreAssemblyAttributes);
+				ignoredAssemblyAttributes: ignoreAssemblyAttributes,
+				skipSdkProjects: skipSdkProjects);
 			var writeOptions = new ProjectWriteOptions { MakeBackups = !noBackup };
 			facility.ExecuteMigrate(paths, Vs16TransformationSet.Instance, options, writeOptions,
 				new AnalysisOptions(Vs16DiagnosticSet.All));

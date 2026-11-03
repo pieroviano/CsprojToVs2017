@@ -108,6 +108,7 @@ namespace Project2015To2017.Migrate2019.Tool
 					conversionOptions.RemovePackageDllReferences = command.ValueOrDefault<bool>("remove-package-dll-references");
 					conversionOptions.KeepExplicitCompileItems = command.ValueOrDefault<bool>("keep-compile-items");
 
+					conversionOptions.SkipSdkProjects = command.ValueOrDefault<bool>("skip-sdk-projects");
 					var ignoredAttributes = command.ValueOrDefault<string[]>("ignore-assembly-attribute");
 					if (ignoredAttributes != null)
 						conversionOptions.IgnoredAssemblyAttributes = ignoredAttributes;

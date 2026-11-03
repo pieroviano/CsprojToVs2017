@@ -85,5 +85,12 @@ namespace Project2015To2017
 		/// Unknown names are logged as warnings. Has no effect together with <see cref="KeepAssemblyInfo"/>. Default empty.
 		/// </summary>
 		public IReadOnlyList<string> IgnoredAssemblyAttributes { get; set; } = ImmutableArray<string>.Empty;
+
+		/// <summary>
+		/// Opt-in (#224). Skip projects that are already SDK-style (logged as information naming the project) instead of
+		/// processing them again; processing them again is the default because it cleans up and re-simplifies them.
+		/// Default false.
+		/// </summary>
+		public bool SkipSdkProjects { get; set; }
 	}
 }

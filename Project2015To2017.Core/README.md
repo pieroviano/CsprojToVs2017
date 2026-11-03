@@ -26,7 +26,7 @@ dotnet add package Net4x.Project2015To2017.Core
 | Transformation pipeline | `ITransformation`, `ITransformationSet`, `ITransformationWithDependencies`, `ITransformationWithTargetMoment`, `BasicTransformationSet`, `ChainTransformationSet`, `NoopTransformationSet` |
 | Built-in transforms | `AssemblyAttributeTransformation`, `NuGetPackageTransformation`, `PropertySimplificationTransformation`, `PropertyDeduplicationTransformation`, `TargetFrameworkReplaceTransformation`, `ServiceFilterTransformation`, `EmptyGroupRemoveTransformation`, and the `BasicReadTransformationSet` / `BasicSimplifyTransformationSet` bundles |
 | Analysis | `Analyzer<,>`, `AnalysisOptions`, `DiagnosticSet`, `DiagnosticBase`, `IReporter<>`, `LoggerReporter`, and the baseline diagnostics `W001` (illegal project type), `W002` (missing project file), `W010` (configurations mismatch), `W011` (unsupported conditional), `W012` (file kept out of the build by `Compile Remove`), `W013` (nuspec dependency version range); `DiagnosticBase.DocumentationUrl` is appended to reported diagnostics. `ConversionOptions.KeepExplicitCompileItems` is an opt-in (default `false`) that keeps explicit `Compile` items |
-| Conversion control | `ProjectConverter`, `ConversionOptions` (incl. opt-ins `RemovePackageDllReferences`, `IgnoredAssemblyAttributes`), `UnsupportedProjectTypes`, `UnsupportedProjectReason` |
+| Conversion control | `ProjectConverter`, `ConversionOptions` (incl. opt-ins `RemovePackageDllReferences`, `IgnoredAssemblyAttributes`, `SkipSdkProjects`), `UnsupportedProjectTypes`, `UnsupportedProjectReason` |
 | Caching | `IProjectCache`, `DefaultProjectCache`, `NoProjectCache` |
 
 ## Transformation execution order

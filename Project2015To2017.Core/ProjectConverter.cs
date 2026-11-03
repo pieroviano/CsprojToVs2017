@@ -64,6 +64,12 @@ namespace Project2015To2017
 				return null;
 			}
 
+			if (conversionOptions.SkipSdkProjects && IsModernProjectFile(file))
+			{
+				logger.LogInformation("Project {ProjectName} is already SDK-style, skipping it as requested", file.Name);
+				return null;
+			}
+
 			var project = projectReader.Read(file);
 			if (project == null)
 			{
@@ -100,6 +106,23 @@ namespace Project2015To2017
 			}
 
 			return project;
+		}
+
+		/// <summary>Whether the project file root is an SDK-style (namespace-less) Project element, read without parsing the whole project.</summary>
+		private static bool IsModernProjectFile(FileInfo file)
+		{
+			try
+			{
+				using (var reader = System.Xml.XmlReader.Create(file.FullName))
+				{
+					reader.MoveToContent();
+					return reader.LocalName == "Project" && reader.NamespaceURI.Length == 0;
+				}
+			}
+			catch (System.Xml.XmlException)
+			{
+				return false;
+			}
 		}
 
 		internal static bool Validate(FileInfo file, ILogger logger)
