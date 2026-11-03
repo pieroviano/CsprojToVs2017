@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Microsoft.Extensions.Logging;
 using Project2015To2017.Definition;
 
 namespace Project2015To2017.Transforms
@@ -8,6 +9,13 @@ namespace Project2015To2017.Transforms
 	public sealed class NuGetPackageTransformation
 		: ITransformationWithTargetMoment, ILegacyOnlyProjectTransformation
 	{
+		private readonly ILogger logger;
+
+		public NuGetPackageTransformation(ILogger logger = null)
+		{
+			this.logger = logger ?? NoopLogger.Instance;
+		}
+
 		public void Transform(Project definition)
 		{
 			if (definition.PackageConfiguration == null)
@@ -17,32 +25,52 @@ namespace Project2015To2017.Transforms
 
 			var packageConfig = PopulatePlaceHolders(definition);
 
-			ConstrainPackageReferences(definition.PackageReferences, packageConfig);
+			ConstrainPackageReferences(definition, packageConfig);
 
 			definition.PackageConfiguration = packageConfig;
 		}
 
-		private static void ConstrainPackageReferences(IReadOnlyList<PackageReference> rawPackageReferences, PackageConfiguration packageConfig)
+		private void ConstrainPackageReferences(Project definition, PackageConfiguration packageConfig)
 		{
+			var rawPackageReferences = definition.PackageReferences;
 			var dependencies = packageConfig.Dependencies;
 			if (dependencies == null || rawPackageReferences == null)
 			{
 				return;
 			}
 
-			var packageIdConstraints = dependencies.Select(dependency => new
+			// A nuspec dependency without id or version (tolerated by e.g. Chocolatey) cannot constrain anything:
+			// the version of the matching package reference, if any, is kept.
+			var packageIdConstraints = new List<(string PackageId, string Version)>();
+			foreach (var dependency in dependencies)
 			{
-				PackageId = dependency.Attribute("id").Value,
-				Version = dependency.Attribute("version").Value
-			}).ToArray();
+				var id = dependency.Attribute("id")?.Value;
+				var version = dependency.Attribute("version")?.Value;
+				if (string.IsNullOrWhiteSpace(id))
+				{
+					logger.LogWarning("Project {Project}: nuspec dependency {Dependency} has no id, ignoring it", definition.ProjectName, dependency.ToString());
+					continue;
+				}
+
+				if (string.IsNullOrWhiteSpace(version))
+				{
+					logger.LogWarning("Project {Project}: nuspec dependency {Dependency} has no version, keeping the version of the package reference, if any", definition.ProjectName, id);
+					continue;
+				}
+
+				packageIdConstraints.Add((id, version));
+			}
 
 			foreach (var packageReference in rawPackageReferences)
 			{
-				var matchingPackage = packageIdConstraints.SingleOrDefault(dependency => packageReference.Id.Equals(dependency.PackageId, StringComparison.OrdinalIgnoreCase));
+				var matchingPackage = packageIdConstraints
+					.Where(dependency => packageReference.Id.Equals(dependency.PackageId, StringComparison.OrdinalIgnoreCase))
+					.Select(dependency => ((string PackageId, string Version)?)dependency)
+					.FirstOrDefault();
 
-				if (matchingPackage != null)
+				if (matchingPackage.HasValue)
 				{
-					packageReference.Version = matchingPackage.Version;
+					packageReference.Version = matchingPackage.Value.Version;
 				}
 			}
 		}

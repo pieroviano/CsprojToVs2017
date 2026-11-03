@@ -17,7 +17,7 @@ namespace Project2015To2017.Transforms
 		{
 			return new ITransformation[]
 			{
-				new NuGetPackageTransformation(),
+				new NuGetPackageTransformation(logger),
 				new AssemblyAttributeTransformation(logger, conversionOptions.KeepAssemblyInfo),
 			};
 		}

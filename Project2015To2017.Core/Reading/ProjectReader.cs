@@ -182,14 +182,36 @@ namespace Project2015To2017.Reading
 							return null;
 						}
 
-						return new PackageReference
+						var packageReference = new PackageReference
 						{
 							Id = includeAttribute.Value,
 							Version = x.Attribute("Version")?.Value ??
 									  x.Element(project.XmlNamespace + "Version")?.Value,
-							IsDevelopmentDependency = x.Element(project.XmlNamespace + "PrivateAssets") != null,
 							DefinitionElement = x
 						};
+
+						foreach (var attribute in x.Attributes())
+						{
+							var name = attribute.Name.LocalName;
+							if (!attribute.IsNamespaceDeclaration && !IsIdentityMetadata(name))
+							{
+								packageReference.Metadata.Add(new KeyValuePair<string, string>(name, attribute.Value));
+							}
+						}
+
+						foreach (var child in x.Elements())
+						{
+							var name = child.Name.LocalName;
+							if (!IsIdentityMetadata(name))
+							{
+								packageReference.Metadata.Add(new KeyValuePair<string, string>(name, child.Value));
+							}
+						}
+
+						packageReference.IsDevelopmentDependency =
+							PackageReference.PrivateAssetsContainAll(packageReference.GetMetadata("PrivateAssets"));
+
+						return packageReference;
 					})
 					.Where(x => x != null);
 
@@ -214,7 +236,13 @@ namespace Project2015To2017.Reading
 			return Array.Empty<PackageReference>();
 		}
 
-		private static IEnumerable<PackageReference> ExtractReferencesFromPackagesConfig(FileInfo packagesConfig)
+		private static bool IsIdentityMetadata(string name)
+		{
+			return string.Equals(name, "Include", StringComparison.OrdinalIgnoreCase) ||
+				   string.Equals(name, "Version", StringComparison.OrdinalIgnoreCase);
+		}
+
+		private IEnumerable<PackageReference> ExtractReferencesFromPackagesConfig(FileInfo packagesConfig)
 		{
 			if (packagesConfig == null)
 			{
@@ -227,13 +255,25 @@ namespace Project2015To2017.Reading
 				packagesConfigDoc = XDocument.Load(stream);
 			}
 
-			var packageConfigPackages = packagesConfigDoc.Element("packages").Elements("package")
-				.Select(x => new PackageReference
+			var packageConfigPackages = (packagesConfigDoc.Element("packages")?.Elements("package") ?? Enumerable.Empty<XElement>())
+				.Select(x =>
 				{
-					Id = x.Attribute("id").Value,
-					Version = x.Attribute("version").Value,
-					IsDevelopmentDependency = x.Attribute("developmentDependency")?.Value == "true"
-				});
+					var id = x.Attribute("id")?.Value;
+					if (string.IsNullOrWhiteSpace(id))
+					{
+						this.logger.LogWarning("Package {Tag} in {File} has no id, ignoring it", x, packagesConfig.FullName);
+						return null;
+					}
+
+					// A missing version is tolerated: the package reference is kept without one
+					return new PackageReference
+					{
+						Id = id,
+						Version = x.Attribute("version")?.Value,
+						IsDevelopmentDependency = x.Attribute("developmentDependency")?.Value == "true"
+					};
+				})
+				.Where(x => x != null);
 
 			return packageConfigPackages;
 		}

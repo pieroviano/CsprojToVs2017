@@ -283,7 +283,15 @@ namespace Project2015To2017.Writing
 						reference.Add(new XAttribute("Version", packageReference.Version));
 					}
 
-					if (packageReference.IsDevelopmentDependency)
+					foreach (var metadata in packageReference.Metadata)
+					{
+						if (reference.Attribute(metadata.Key) == null)
+						{
+							reference.Add(new XAttribute(metadata.Key, metadata.Value));
+						}
+					}
+
+					if (packageReference.IsDevelopmentDependency && packageReference.GetMetadata("PrivateAssets") == null)
 					{
 						reference.Add(new XElement("PrivateAssets", "all"));
 					}
