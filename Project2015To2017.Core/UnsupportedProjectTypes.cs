@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Project2015To2017.Definition;
 
 namespace Project2015To2017
@@ -18,9 +19,8 @@ namespace Project2015To2017
 		{
 			if (project == null) throw new ArgumentNullException(nameof(project));
 
-			if (project.ProjectFolder != null)
-				if (CheckForEntityFramework(project))
-					return UnsupportedProjectReason.EntityFramework;
+			if (DetectEntityFramework(project).Blocking)
+				return UnsupportedProjectReason.EntityFramework;
 
 			var guidTypes = project.IterateProjectTypeGuids();
 
@@ -28,22 +28,71 @@ namespace Project2015To2017
 			return guidTypes.Any(t => unsupportedGuids.Contains(t.guid)) ? UnsupportedProjectReason.NotSupportedProjectType : UnsupportedProjectReason.Supported;
 		}
 
-		private static bool CheckForEntityFramework(Project project)
+		/// <summary>
+		/// Entity Framework 6.3 is the first version whose tooling works with SDK-style projects.
+		/// </summary>
+		private static readonly Version FirstSdkStyleCompatibleEntityFramework = new Version(6, 3);
+
+		/// <summary>
+		/// Looks for evidence of Entity Framework 6 in the project: an <c>EntityFramework</c> package or assembly
+		/// reference, or EDMX models. A folder named "Migrations" alone is not evidence (other migration frameworks use it).
+		/// </summary>
+		/// <param name="project">source project to check</param>
+		public static EntityFrameworkDetection DetectEntityFramework(Project project)
 		{
-			// Code-first
-			if (project.ProjectFolder.EnumerateDirectories().Any(x =>
-				string.Equals(x.Name, "Migrations", StringComparison.OrdinalIgnoreCase)))
+			if (project == null) throw new ArgumentNullException(nameof(project));
+
+			// EF Designer models can not be converted.
+			if (project.ProjectFolder != null)
 			{
-				return true;
+				var edmx = project.FindAllWildcardFiles("edmx").FirstOrDefault();
+				if (edmx != null)
+				{
+					return new EntityFrameworkDetection(
+						true, null, $"EDMX model '{project.ProjectFolder.GetRelativePathTo(edmx)}' found");
+				}
 			}
 
-			// EF Designer
-			if (project.FindAllWildcardFiles("edmx").Any())
+			var package = project.PackageReferences?.FirstOrDefault(x =>
+				string.Equals(x.Id, EntityFrameworkId, StringComparison.OrdinalIgnoreCase));
+			if (package != null)
 			{
-				return true;
+				var version = TryParseVersion(package.Version);
+				return new EntityFrameworkDetection(
+					version == null || version < FirstSdkStyleCompatibleEntityFramework,
+					version,
+					$"package {EntityFrameworkId} {package.Version ?? "(no version)"} referenced");
 			}
 
-			return false;
+			var assembly = project.AssemblyReferences?.FirstOrDefault(x =>
+				string.Equals(x.Include?.Split(',')[0].Trim(), EntityFrameworkId, StringComparison.OrdinalIgnoreCase));
+			if (assembly != null)
+			{
+				// The EF 6.x assembly version is always 6.0.0.0: the package version in the HintPath is the only hint.
+				var match = Regex.Match(assembly.HintPath ?? string.Empty,
+					@"EntityFramework\.(\d+(\.\d+)+)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+				var version = match.Success ? TryParseVersion(match.Groups[1].Value) : null;
+				return new EntityFrameworkDetection(
+					version == null || version < FirstSdkStyleCompatibleEntityFramework,
+					version,
+					$"assembly reference '{assembly.Include}' found" +
+					(version == null ? " (version unknown)" : $" (version {version})"));
+			}
+
+			return EntityFrameworkDetection.None;
+		}
+
+		private const string EntityFrameworkId = "EntityFramework";
+
+		private static Version TryParseVersion(string value)
+		{
+			if (string.IsNullOrWhiteSpace(value))
+				return null;
+
+			// NuGet ranges ("[6.2.0]", "(,7.0)"), floating versions ("6.*") and pre-release labels ("6.3.0-preview1").
+			var text = value.Trim().Trim('[', ']', '(', ')').Split(',')[0].Split('-', '+')[0].Trim();
+			if (text.Length > 0 && text.IndexOf('.') < 0) text += ".0";
+			return Version.TryParse(text, out var version) ? version : null;
 		}
 
 		/// <summary>

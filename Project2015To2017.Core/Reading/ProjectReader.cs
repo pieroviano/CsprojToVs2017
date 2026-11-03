@@ -95,6 +95,8 @@ namespace Project2015To2017.Reading
 			projectDefinition.AssemblyAttributes = assemblyAttributes;
 
 			var projectSupported = UnsupportedProjectTypes.IsUnsupportedProjectType(projectDefinition);
+			var entityFramework = UnsupportedProjectTypes.DetectEntityFramework(projectDefinition);
+			var projectName = projectFile.Name;
 			// get ProjectTypeGuids and check for unsupported types
 			if (!this.forceConversion && projectSupported != UnsupportedProjectReason.Supported)
 			{
@@ -102,14 +104,26 @@ namespace Project2015To2017.Reading
 				switch (projectSupported)
 				{
 					case UnsupportedProjectReason.EntityFramework:
-						message = "Entity framework was detected. We do not support conversion of these projects.";
+						message = $"Project '{projectName}': Entity Framework was detected ({entityFramework.Evidence}). " +
+						          "Conversion of projects using Entity Framework older than 6.3 or EDMX models is not supported; " +
+						          "use the force option to convert it anyway.";
 						break;
 					case UnsupportedProjectReason.NotSupportedProjectType:
-						message = "An unsupported project type was detected. We do not support conversion of these projects.";
+						message = $"Project '{projectName}': an unsupported project type was detected. We do not support conversion of these projects.";
 						break;
 				}
 				this.logger.LogError(message);
 				return null;
+			}
+
+			if (entityFramework.Detected)
+			{
+				// EmbeddedResourceUseDependentUponConvention is deliberately not added: it changes the resource naming of
+				// every .resx in the project, which is only wanted when the EF migrations resources are affected.
+				this.logger.LogWarning(
+					$"Project '{projectName}': Entity Framework was detected ({entityFramework.Evidence}). " +
+					"If the project has EF migrations, add <EmbeddedResourceUseDependentUponConvention>true</EmbeddedResourceUseDependentUponConvention> " +
+					"to the converted project (it is not added automatically), otherwise migration resources are not found at run time.");
 			}
 
 			this.projectCache.Add(filePath, projectDefinition);

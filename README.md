@@ -70,7 +70,7 @@ Most likely the only command you would use is the `wizard`, since it will execut
 ## Flags
 * `target-frameworks` will override the target framework on the outputted project file
 * `force-transformations` allows specifying individual transforms to be run on the projects
-* `force` ignores checks like project type being supported and will attempt a conversion regardless
+* `force` ignores checks like project type being supported and will attempt a conversion regardless. This includes the Entity Framework check: projects with EF older than 6.3 (or an EF reference of unknown version) or EDMX models are refused unless forced; EF 6.3+ converts with a warning, and a "Migrations" folder alone is not treated as Entity Framework
 * `keep-assembly-info` instructs the migrate logic to keep the assembly info file
 * `old-output-path` will set `AppendTargetFrameworkToOutputPath` in converted project file
 * `remove-package-dll-references` (opt-in, `migrate` only, not in the wizard) removes `<Reference>` items whose `HintPath` is inside `packages/<Id>.<Version>/` when package `<Id>` is referenced by the project (packages.config or PackageReference), even outside the configured NuGet packages folder. Can break projects whose assembly the package does not provide.
