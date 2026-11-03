@@ -99,7 +99,8 @@ namespace Project2015To2017.Migrate2017.Transforms
 				if (wildcardIncludes.Length > 0)
 				{
 					logger.LogWarning(
-						"Wildcard include detected, please check for erroneous inclusion of additional files.");
+						"Project {Project}: wildcard include detected, please check for erroneous inclusion of additional files.",
+						definition.GetDisplayName());
 
 					foreach (var wildcard in wildcardIncludes)
 					{

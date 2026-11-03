@@ -23,7 +23,7 @@ namespace Project2015To2017.Migrate2017.Transforms
 			{
 				if (beforeBuildArray.Length > 1)
 				{
-					this.logger.LogWarning("Unexpected multiple BeforeBuild targets.");
+					this.logger.LogWarning("Project {Project}: unexpected multiple BeforeBuild targets.", definition.GetDisplayName());
 				}
 
 				var beforeBuild = beforeBuildArray.LastOrDefault();
@@ -38,7 +38,7 @@ namespace Project2015To2017.Migrate2017.Transforms
 			{
 				if (afterBuildArray.Length > 1)
 				{
-					this.logger.LogWarning("Unexpected multiple AfterBuild targets.");
+					this.logger.LogWarning("Project {Project}: unexpected multiple AfterBuild targets.", definition.GetDisplayName());
 				}
 
 				var afterBuild = afterBuildArray.LastOrDefault();

@@ -56,7 +56,7 @@ namespace Project2015To2017.Reading
 			var isModern = projectXml.Element(XNamespace.None + "Project") != null;
 			if (!isModern && !isLegacy)
 			{
-				this.logger.LogWarning("This is not a MSBuild (Visual Studio) project file.");
+				this.logger.LogWarning("Project {Project}: this is not a MSBuild (Visual Studio) project file.", projectFile.Name);
 				return null;
 			}
 
@@ -194,7 +194,7 @@ namespace Project2015To2017.Reading
 						var includeAttribute = x.Attribute("Include");
 						if (includeAttribute == null)
 						{
-							this.logger.LogWarning("PackageReference {Tag} is missing the required Include attribute", x);
+							this.logger.LogWarning("Project {Project}: PackageReference {Tag} is missing the required Include attribute", project.GetDisplayName(), x);
 							return null;
 						}
 
@@ -246,7 +246,7 @@ namespace Project2015To2017.Reading
 			}
 			catch (XmlException e)
 			{
-				this.logger.LogError(default, e, "Got xml exception reading packages.config");
+				this.logger.LogError(default, e, "Project {Project}: got xml exception reading packages.config", project.GetDisplayName());
 			}
 
 			return Array.Empty<PackageReference>();

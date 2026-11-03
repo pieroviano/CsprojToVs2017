@@ -31,7 +31,7 @@ namespace Project2015To2017.Reading
 
 			if (nuspecFiles.Length > 1)
 			{
-				this.logger.LogError(@"Could not read from nuspec, multiple nuspecs found.");
+				this.logger.LogError("Project {Project}: could not read from nuspec, multiple nuspecs found.", projectFile.Name);
 				foreach (var item in nuspecFiles.Select(x => x.FullName))
 				{
 					this.logger.LogInformation(item);
@@ -63,7 +63,7 @@ namespace Project2015To2017.Reading
 
 			if (packageConfig == null)
 			{
-				this.logger.LogError("Error reading package info from nuspec.");
+				this.logger.LogError("Project {Project}: error reading package info from nuspec.", projectFile.Name);
 				return null;
 			}
 

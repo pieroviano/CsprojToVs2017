@@ -57,7 +57,7 @@ namespace Project2015To2017.Writing
 			}
 			catch (Exception e)
 			{
-				this.logger.LogError(e, "Project {Item} has thrown an exception during writing, skipping...", project.ProjectName);
+				this.logger.LogError(e, "Project {Item} has thrown an exception during writing, skipping...", project.GetDisplayName());
 				return false;
 			}
 		}
@@ -66,19 +66,19 @@ namespace Project2015To2017.Writing
 		{
 			if (makeBackups && !DoBackups(project))
 			{
-				this.logger.LogError("Couldn't do backup, so not applying any changes");
+				this.logger.LogError("Couldn't do backup, so not applying any changes (project {Project})", project.GetDisplayName());
 				return false;
 			}
 
 			if (!WriteProjectFile(project))
 			{
-				this.logger.LogError("Aborting as could not write to project file");
+				this.logger.LogError("Aborting as could not write to project file (project {Project})", project.GetDisplayName());
 				return false;
 			}
 
 			if (!WriteAssemblyInfoFile(project))
 			{
-				this.logger.LogError("Aborting as could not write to assembly info file");
+				this.logger.LogError("Aborting as could not write to assembly info file (project {Project})", project.GetDisplayName());
 				return false;
 			}
 
@@ -95,7 +95,7 @@ namespace Project2015To2017.Writing
 
 			if (projectFile.IsReadOnly)
 			{
-				this.logger.LogWarning($"{projectFile} is readonly, please make the file writable first (checkout from source control?).");
+				this.logger.LogWarning($"Project '{project.GetDisplayName()}': {projectFile} is readonly, please make the file writable first (checkout from source control?).");
 				return false;
 			}
 
@@ -126,7 +126,7 @@ namespace Project2015To2017.Writing
 
 			if (file.IsReadOnly)
 			{
-				this.logger.LogWarning($"{file} is readonly, please make the file writable first (checkout from source control?).");
+				this.logger.LogWarning($"Project '{project.GetDisplayName()}': {file} is readonly, please make the file writable first (checkout from source control?).");
 				return false;
 			}
 
@@ -387,14 +387,14 @@ namespace Project2015To2017.Writing
 			{
 				if (fileInfo is DirectoryInfo directory && directory.EnumerateFileSystemInfos().Any())
 				{
-					this.logger.LogWarning($"Directory {fileInfo.FullName} is not empty so will not delete");
+					this.logger.LogWarning($"Project '{project.GetDisplayName()}': directory {fileInfo.FullName} is not empty so will not delete");
 					continue;
 				}
 
 				var attributes = File.GetAttributes(fileInfo.FullName);
 				if ((attributes & FileAttributes.ReadOnly) != 0)
 				{
-					this.logger.LogWarning($"File {fileInfo.FullName} could not be deleted as it is not writable.");
+					this.logger.LogWarning($"Project '{project.GetDisplayName()}': file {fileInfo.FullName} could not be deleted as it is not writable.");
 				}
 				else
 				{

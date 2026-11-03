@@ -10,6 +10,16 @@ namespace Project2015To2017.Definition
 	{
 		private static readonly Guid WpfGuid = Guid.ParseExact("60DC8134-EBA5-43B8-BCC9-BB4BC16C2548", "D");
 
+		/// <summary>
+		/// A name identifying the project in log messages: the project name when known, otherwise its file name.
+		/// </summary>
+		public static string GetDisplayName(this Project project)
+		{
+			if (project == null) throw new ArgumentNullException(nameof(project));
+
+			return project.ProjectName ?? project.FilePath?.Name ?? "(unnamed project)";
+		}
+
 		public static IEnumerable<XElement> UnconditionalGroups(this Project project)
 		{
 			return project.PropertyGroups.Where(x => x.Attribute("Condition") == null);

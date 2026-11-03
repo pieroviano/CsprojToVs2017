@@ -40,7 +40,7 @@ namespace Project2015To2017.Migrate2017.Transforms
 			{
 				logger.LogWarning(
 					"Project {Project} is a Coded UI test project, which has no SDK-style equivalent: no test packages are added and its Microsoft.VisualStudio.TestTools.UITest* references are kept. It will probably not build after conversion.",
-					definition.ProjectName);
+					definition.GetDisplayName());
 				return;
 			}
 
@@ -86,7 +86,7 @@ namespace Project2015To2017.Migrate2017.Transforms
 				{
 					if (versions.Any(v => v < 450))
 					{
-						logger.LogWarning("Target framework net40 is not compatible with the MSTest NuGet packages. Please consider updating the target framework of your test project(s)");
+						logger.LogWarning("Project {Project}: target framework net40 is not compatible with the MSTest NuGet packages. Please consider updating the target framework of your test project(s)", definition.GetDisplayName());
 					}
 				}
 

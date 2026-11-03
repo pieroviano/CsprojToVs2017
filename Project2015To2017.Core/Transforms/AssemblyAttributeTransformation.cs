@@ -41,7 +41,7 @@ namespace Project2015To2017.Transforms
 			if (!this.KeepAssemblyInfoFile)
 			{
 				definition.AssemblyAttributeProperties = definition.AssemblyAttributeProperties
-					.Concat(AssemblyAttributeNodes(definition.AssemblyAttributes, definition.PackageConfiguration, logger))
+					.Concat(AssemblyAttributeNodes(definition.AssemblyAttributes, definition.PackageConfiguration, logger, definition.GetDisplayName()))
 					.ToArray();
 			}
 			else
@@ -88,12 +88,12 @@ namespace Project2015To2017.Transforms
 			return !file.Members.Any() && !file.AttributeLists.Any();
 		}
 
-		private static IReadOnlyList<XElement> AssemblyAttributeNodes(AssemblyAttributes assemblyAttributes, PackageConfiguration packageConfig, ILogger logger)
+		private static IReadOnlyList<XElement> AssemblyAttributeNodes(AssemblyAttributes assemblyAttributes, PackageConfiguration packageConfig, ILogger logger, string projectName)
 		{
 			logger.LogDebug("Moving attributes from AssemblyInfo to project file");
 
-			var versioningProperties = VersioningProperties(assemblyAttributes, packageConfig, logger);
-			var otherProperties = OtherProperties(assemblyAttributes, packageConfig, logger);
+			var versioningProperties = VersioningProperties(assemblyAttributes, packageConfig, logger, projectName);
+			var otherProperties = OtherProperties(assemblyAttributes, packageConfig, logger, projectName);
 
 			var childNodes = otherProperties.Concat(versioningProperties).ToArray();
 
@@ -108,7 +108,7 @@ namespace Project2015To2017.Transforms
 			return childNodes;
 		}
 
-		private static IReadOnlyList<XElement> OtherProperties(AssemblyAttributes assemblyAttributes, PackageConfiguration packageConfig, ILogger logger)
+		private static IReadOnlyList<XElement> OtherProperties(AssemblyAttributes assemblyAttributes, PackageConfiguration packageConfig, ILogger logger, string projectName)
 		{
 			var configCanBeStripped = string.IsNullOrEmpty(assemblyAttributes.Configuration);
 
@@ -121,8 +121,8 @@ namespace Project2015To2017.Transforms
 
 
 				//And a couple of properties which can be superceded by the package config
-				CreateElementIfNotNullOrEmpty(assemblyAttributes.Description, packageConfig?.Description, "Description", logger),
-				CreateElementIfNotNullOrEmpty(assemblyAttributes.Copyright, packageConfig?.Copyright, "Copyright", logger),
+				CreateElementIfNotNullOrEmpty(assemblyAttributes.Description, packageConfig?.Description, "Description", logger, projectName),
+				CreateElementIfNotNullOrEmpty(assemblyAttributes.Copyright, packageConfig?.Copyright, "Copyright", logger, projectName),
 
 				!configCanBeStripped
 					?
@@ -158,14 +158,14 @@ namespace Project2015To2017.Transforms
 			return toReturn;
 		}
 
-		private static XElement CreateElementIfNotNullOrEmpty(string assemblyInfoValue, string packageConfigValue, string description, ILogger logger)
+		private static XElement CreateElementIfNotNullOrEmpty(string assemblyInfoValue, string packageConfigValue, string description, ILogger logger, string projectName)
 		{
 			if (packageConfigValue != null && packageConfigValue != assemblyInfoValue)
 			{
 				if (assemblyInfoValue != null)
 				{
 					logger.LogWarning(
-						$"Taking nuspec {description} property value {packageConfigValue} " +
+						$"Project '{projectName}': taking nuspec {description} property value {packageConfigValue} " +
 						$"over AssemblyInfo value {assemblyInfoValue}");
 				}
 
@@ -178,12 +178,12 @@ namespace Project2015To2017.Transforms
 		}
 
 		private static IReadOnlyList<XElement> VersioningProperties(AssemblyAttributes assemblyAttributes,
-			PackageConfiguration packageConfig, ILogger logger)
+			PackageConfiguration packageConfig, ILogger logger, string projectName)
 		{
 			var toReturn = new[]
 			{
 				assemblyAttributes.IsNonDeterministic ? new XElement("Deterministic", false) : null,
-				CreateElementIfNotNullOrEmpty(assemblyAttributes.InformationalVersion, packageConfig?.Version, "Version", logger),
+				CreateElementIfNotNullOrEmpty(assemblyAttributes.InformationalVersion, packageConfig?.Version, "Version", logger, projectName),
 				CreateElementIfNotNullOrEmpty(assemblyAttributes.Version, "AssemblyVersion"),
 
 				//The AssemblyInfo behaviour was to fallback on the AssemblyVersion for the file version
