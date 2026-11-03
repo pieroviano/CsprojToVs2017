@@ -333,6 +333,80 @@ namespace Project2015To2017
 			DoAnalysis(projects, analysisOptions);
 		}
 
+		/// <summary>
+		/// PackageReference-only migration (#284): moves packages.config to <c>PackageReference</c> items while keeping
+		/// the legacy project format (no SDK conversion, see <see cref="PackagesOnlyMigrator"/>). <paramref name="items"/>
+		/// are project, solution (.sln/.slnx), directory or glob patterns as for the other commands. SDK-style projects,
+		/// projects without packages.config and unsupported files are skipped with a message naming the project.
+		/// </summary>
+		/// <returns>The number of project files rewritten.</returns>
+		public int ExecutePackagesOnly(
+			IReadOnlyCollection<string> items,
+			ProjectWriteOptions writeOptions = null)
+		{
+			var converter = new ProjectConverter(Logger, BasicReadTransformationSet.Instance);
+			var files = new List<FileInfo>();
+
+			foreach (var pattern in items)
+			{
+				foreach (var patternProcessor in Processors)
+				{
+					if (patternProcessor?.Invoke(converter, pattern, CollectFile, this) ?? false)
+						break;
+				}
+			}
+
+			var migrator = new PackagesOnlyMigrator(Logger, writeOptions);
+			var migrated = 0;
+			foreach (var file in files.Distinct(FileInfoPathComparer.Instance))
+			{
+				if (migrator.TryMigrate(file))
+				{
+					migrated++;
+				}
+			}
+
+			return migrated;
+
+			void CollectFile(FileInfo file, string extension)
+			{
+				try
+				{
+					if (extension == ".sln" || extension == ".slnx")
+					{
+						var solution = SolutionReader.Instance.Read(file, Logger);
+						foreach (var projectReference in solution.ProjectPaths ?? Array.Empty<ProjectReference>())
+						{
+							if (projectReference.ProjectFile != null &&
+							    ProjectConverter.ProjectFileMappings.ContainsKey(projectReference.ProjectFile.Extension.ToLowerInvariant()))
+							{
+								files.Add(projectReference.ProjectFile);
+							}
+						}
+					}
+					else if (ProjectConverter.ProjectFileMappings.ContainsKey(extension))
+					{
+						files.Add(file);
+					}
+				}
+				catch (Exception e)
+				{
+					Logger.LogError(e, "Item {Item} parsing has thrown an exception, skipping...", file);
+				}
+			}
+		}
+
+		private sealed class FileInfoPathComparer : IEqualityComparer<FileInfo>
+		{
+			public static readonly FileInfoPathComparer Instance = new FileInfoPathComparer();
+
+			public bool Equals(FileInfo x, FileInfo y) =>
+				string.Equals(x?.FullName, y?.FullName, StringComparison.OrdinalIgnoreCase);
+
+			public int GetHashCode(FileInfo obj) =>
+				StringComparer.OrdinalIgnoreCase.GetHashCode(obj.FullName);
+		}
+
 		public void ExecuteAnalyze(
 			IReadOnlyCollection<string> items,
 			ConversionOptions conversionOptions,

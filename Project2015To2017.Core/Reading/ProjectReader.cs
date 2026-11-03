@@ -258,7 +258,7 @@ namespace Project2015To2017.Reading
 				   string.Equals(name, "Version", StringComparison.OrdinalIgnoreCase);
 		}
 
-		private IEnumerable<PackageReference> ExtractReferencesFromPackagesConfig(FileInfo packagesConfig)
+		internal IEnumerable<PackageReference> ExtractReferencesFromPackagesConfig(FileInfo packagesConfig)
 		{
 			if (packagesConfig == null)
 			{

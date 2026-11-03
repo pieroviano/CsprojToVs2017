@@ -114,6 +114,9 @@ namespace Project2015To2017.Migrate2019.Tool
 							Vs16ModernizationTransformationSet.TrueInstance),
 						new AnalysisOptions(Vs16DiagnosticSet.All));
 					break;
+				case "packages-only":
+					logic.ExecutePackagesOnly(items, command.ValueOrDefault<bool>("no-backup"));
+					break;
 				case "migrate":
 					conversionOptions.AppendTargetFrameworkToOutputPath = !command.ValueOrDefault<bool>("old-output-path");
 					conversionOptions.RemovePackageDllReferences = command.ValueOrDefault<bool>("remove-package-dll-references");
@@ -143,6 +146,7 @@ namespace Project2015To2017.Migrate2019.Tool
 				ProgramBase.Evaluate(),
 				ProgramBase.Migrate(),
 				ProgramBase.Modernize(),
+				ProgramBase.PackagesOnly(),
 				ProgramBase.Analyze(),
 				ProgramBase.HelpOption(),
 				ProgramBase.VerbosityOption());

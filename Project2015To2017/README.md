@@ -60,6 +60,7 @@ Only the first two arguments are required; the option objects fall back to sane 
 |--------|---------|
 | `ExecuteMigrate(items, transformations, …)` | Parse, transform and **write** the projects. This is the destructive operation; `ProjectWriteOptions` controls backups. |
 | `ExecuteModernize(items, transformations, …)` | Apply a modernization set to the projects that are already SDK-style and **write** them (legacy projects are skipped with a warning). `ProjectWriteOptions` controls backups. |
+| `ExecutePackagesOnly(items, writeOptions)` | `packages.config` to `PackageReference` while keeping the legacy project format (no SDK conversion): edits the project XML via `PackagesOnlyMigrator` and returns the number of projects rewritten. SDK-style projects and projects without packages.config are skipped with a log message. See the root README for details and limits. |
 | `ExecuteEvaluate(items, …)` | Dry run — report what migration would produce, plus diagnostics, without writing anything. |
 | `ExecuteAnalyze(items, conversionOptions, analysisOptions)` | Run diagnostics only, no conversion. |
 | `ParseProjects(items, transformationSet, conversionOptions)` | Returns the parsed `Project` and `Solution` objects for your own processing. |

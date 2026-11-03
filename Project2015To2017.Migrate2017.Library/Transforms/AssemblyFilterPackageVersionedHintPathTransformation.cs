@@ -1,6 +1,4 @@
-using System;
 using System.Linq;
-using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
 using Project2015To2017.Definition;
 using Project2015To2017.Transforms;
@@ -17,14 +15,6 @@ namespace Project2015To2017.Migrate2017.Transforms
 	/// </summary>
 	public sealed class AssemblyFilterPackageVersionedHintPathTransformation : ILegacyOnlyProjectTransformation
 	{
-		private static readonly Regex PackagesFolder = new Regex(
-			@"(?:^|[/\\)])packages[/\\](?<folder>[^/\\]+)[/\\]",
-			RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-
-		private static readonly Regex VersionLike = new Regex(
-			@"^\d+(\.\d+)*(-[0-9A-Za-z.\-]+)?(\+[0-9A-Za-z.\-]+)?$",
-			RegexOptions.CultureInvariant);
-
 		private readonly ILogger logger;
 
 		public AssemblyFilterPackageVersionedHintPathTransformation(ILogger logger = null)
@@ -60,18 +50,7 @@ namespace Project2015To2017.Migrate2017.Transforms
 
 		private static bool BelongsToKnownPackage(AssemblyReference assembly, string[] packageIds)
 		{
-			if (string.IsNullOrWhiteSpace(assembly.HintPath))
-			{
-				return false;
-			}
-
-			return PackagesFolder.Matches(assembly.HintPath)
-				.Cast<Match>()
-				.Select(m => m.Groups["folder"].Value)
-				.Any(folder => packageIds.Any(id =>
-					folder.Length > id.Length + 1 &&
-					folder.StartsWith(id + ".", StringComparison.OrdinalIgnoreCase) &&
-					VersionLike.IsMatch(folder.Substring(id.Length + 1))));
+			return PackageFolderMatcher.PointsIntoPackageFolder(assembly.HintPath, packageIds);
 		}
 	}
 }

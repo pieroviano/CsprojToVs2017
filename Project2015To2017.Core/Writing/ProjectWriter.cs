@@ -162,7 +162,13 @@ namespace Project2015To2017.Writing
 			return true;
 		}
 
-		private DirectoryInfo CreateBackupFolder(FileInfo projectFile)
+		private DirectoryInfo CreateBackupFolder(FileInfo projectFile) => CreateBackupFolder(projectFile, this.logger);
+
+		/// <summary>
+		/// Creates the first free <c>Backup</c>, <c>Backup1</c>, ... folder next to <paramref name="projectFile"/>;
+		/// null when 100 of them are already taken.
+		/// </summary>
+		internal static DirectoryInfo CreateBackupFolder(FileInfo projectFile, ILogger logger)
 		{
 			//Find a suitable backup directory that doesn't already exist
 			var backupDir = ChooseBackupFolder();
@@ -194,7 +200,7 @@ namespace Project2015To2017.Writing
 
 				if (foundBackupDir == null)
 				{
-					this.logger.LogWarning("Exhausted search for possible backup folder");
+					logger.LogWarning("Exhausted search for possible backup folder");
 				}
 
 				return foundBackupDir;

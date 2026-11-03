@@ -51,6 +51,15 @@ namespace Project2015To2017.Migrate2017.Tool
 					"Skip creating a `Backup` directory with the original files before modifying them."),
 				HelpOption());
 
+		internal static Command PackagesOnly() =>
+			Create.Command("packages-only",
+				"Move packages.config to PackageReference items while keeping the legacy project format (no SDK-style conversion); " +
+				"SDK-style projects and projects without packages.config are skipped",
+				ItemsArgument,
+				Create.Option("-n|--no-backup",
+					"Skip creating a `Backup` directory with the original project file and packages.config before modifying them."),
+				HelpOption());
+
 		internal static Command Analyze() =>
 			Create.Command("analyze",
 				"Do the analysis run and output diagnostics",
