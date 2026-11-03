@@ -117,8 +117,16 @@ namespace Project2015To2017.Reading
 
 			if (unknownTargetFrameworkCallback == null)
 			{
+				// Only conditional values (e.g. TargetFrameworkVersion conditioned on DefineConstants) are not a single
+				// answer: list them so that the target frameworks to use can be given explicitly.
+				var candidates = callbackStore.Count == 0
+					? string.Empty
+					: " Candidates found: " + string.Join("; ", callbackStore.Select(x =>
+						string.Join(",", x.frameworks) + (x.condition != null ? $" (when {x.condition})" : string.Empty))) + ".";
 				logger.LogError(
-					"TargetFramework cannot be determined from project file. The scenario is not supported and highly bug-prone.");
+					"Project {Project}: TargetFramework cannot be determined from project file.{Candidates} " +
+					"The scenario is not supported and highly bug-prone: specify the target frameworks explicitly (target-frameworks option / ConversionOptions.TargetFrameworks).",
+					project.GetDisplayName(), candidates);
 				return;
 			}
 
