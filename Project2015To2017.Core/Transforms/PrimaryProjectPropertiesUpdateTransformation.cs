@@ -57,16 +57,6 @@ namespace Project2015To2017.Transforms
 			project.SetProperty("OutputType", outputType);
 
 			AddPackageNodes(project);
-
-			var propertyGroup = project.PrimaryPropertyGroup();
-
-			if (project.BuildEvents != null && project.BuildEvents.Any())
-			{
-				foreach (var buildEvent in project.BuildEvents.Select(Extensions.RemoveAllNamespaces))
-				{
-					propertyGroup.Add(buildEvent);
-				}
-			}
 		}
 
 		private void AddPackageNodes(Project project)

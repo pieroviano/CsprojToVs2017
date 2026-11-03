@@ -33,6 +33,7 @@ namespace Project2015To2017.Transforms
 		public IReadOnlyCollection<string> DependOn => new[]
 		{
 			typeof(PrimaryProjectPropertiesUpdateTransformation).Name,
+			typeof(BuildEventsToTargetsTransformation).Name,
 		};
 	}
 }

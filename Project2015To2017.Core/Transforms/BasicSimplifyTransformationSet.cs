@@ -23,6 +23,7 @@ namespace Project2015To2017.Transforms
 				new PropertySimplificationTransformation(targetVisualStudioVersion),
 				new ServiceFilterTransformation(targetVisualStudioVersion),
 				new PrimaryProjectPropertiesUpdateTransformation(),
+				new BuildEventsToTargetsTransformation(),
 				new EmptyGroupRemoveTransformation(),
 			};
 		}

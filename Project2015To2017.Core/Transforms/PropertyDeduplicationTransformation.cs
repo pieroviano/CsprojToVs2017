@@ -20,7 +20,9 @@ namespace Project2015To2017.Transforms
 				))
 				.ToImmutableArray();
 
-			if (props.Length == 0)
+			// with a single conditional group there is nothing to deduplicate: hoisting its properties would
+			// make them apply to configurations the condition excluded
+			if (props.Length < 2)
 			{
 				return;
 			}

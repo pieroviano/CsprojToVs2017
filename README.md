@@ -18,6 +18,7 @@ There are a number of things [that VS2017+ handles differently](http://www.natem
 3. A more succinct way of handling NuGet package references
 4. Moving some of the attributes that used to be defined in AssemblyInfo.cs into the project file
 5. Defining the NuGet package definition as part of the project file
+6. Turning `PreBuildEvent` / `PostBuildEvent` properties into `Exec` targets (`$(ProjectDir)`-style macros do not expand in the property form); empty events are dropped
 
 ## Quick Start
 Assuming you have .NET Core 2.1+ installed you can run this on the command line:
