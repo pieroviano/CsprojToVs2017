@@ -40,7 +40,7 @@ facility.ExecuteMigrate(
 |-----|----------|
 | `Vs15TransformationSet.Instance` | The full migration pipeline: reading, generic simplification for VS 15.0, then the VS15 transformations below. This is what you normally pass to `ExecuteMigrate`. |
 | `Vs15TransformationSet.TrueInstance` | Only the VS15-specific transformations, for composing your own chain. |
-| `Vs15ModernizationTransformationSet.Instance` | Opt-in cleanups applied to projects that are *already* SDK-style: `UpgradeDebugTypeTransformation`, `UpgradeUseDefaultOutputPathTransformation`, `UpgradeUseComVisibleDefaultTransformation`, `UpgradeTestServiceTransformation`, `UpgradeFrameworkAssembliesToNuGetTransformation`. |
+| `Vs15ModernizationTransformationSet.Instance` | Opt-in cleanups applied to projects that are *already* SDK-style: `UpgradeDebugTypeTransformation`, `UpgradeUseDefaultOutputPathTransformation` (drops the default `OutputPath`; turns a `DocumentationFile` of `bin$(Configuration)<AssemblyName>.xml` into `GenerateDocumentationFile`, keeping custom paths), `UpgradeUseComVisibleDefaultTransformation`, `UpgradeTestServiceTransformation`, `UpgradeFrameworkAssembliesToNuGetTransformation`. |
 
 `Vs15TransformationSet` applies `TargetFrameworkReplaceTransformation`,
 `FrameworkReferencesTransformation`, `TestProjectPackageReferenceTransformation`, the assembly

@@ -21,15 +21,15 @@ namespace Project2015To2017.Tests
 			return file;
 		}
 
-		public static XElement Convert(string xml, [CallerMemberName] string name = "", ConversionOptions options = null)
+		public static XElement Convert(string xml, [CallerMemberName] string name = "", ConversionOptions options = null, ITransformationSet set = null)
 		{
-			return new ProjectWriter().CreateXml(ConvertProject(xml, name, options));
+			return new ProjectWriter().CreateXml(ConvertProject(xml, name, options, set));
 		}
 
-		public static Project ConvertProject(string xml, [CallerMemberName] string name = "", ConversionOptions options = null)
+		public static Project ConvertProject(string xml, [CallerMemberName] string name = "", ConversionOptions options = null, ITransformationSet set = null)
 		{
 			var file = WriteProject(xml, name);
-			var converter = new ProjectConverter(NoopLogger.Instance, Vs15TransformationSet.Instance, options);
+			var converter = new ProjectConverter(NoopLogger.Instance, set ?? Vs15TransformationSet.Instance, options);
 			return converter.ProcessProjectFile(file, null);
 		}
 	}
