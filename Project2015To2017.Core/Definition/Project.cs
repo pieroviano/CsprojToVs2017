@@ -36,6 +36,16 @@ namespace Project2015To2017.Definition
 		public DirectoryInfo ProjectFolder => this.FilePath?.Directory;
 		public Guid? ProjectGuid { get; set; }
 		public string ProjectSdk { get; set; } = "Microsoft.NET.Sdk";
+
+		/// <summary>
+		/// Value of the root element <c>InitialTargets</c> attribute (targets run before any other), or null.
+		/// </summary>
+		public string InitialTargets { get; set; }
+
+		/// <summary>
+		/// Value of the root element <c>DefaultTargets</c> attribute, or null. The writer omits it when it is just <c>Build</c>.
+		/// </summary>
+		public string DefaultTargets { get; set; }
 		public bool Valid { get; set; } = true;
 
 		public bool HasMultipleAssemblyInfoFiles { get; set; }

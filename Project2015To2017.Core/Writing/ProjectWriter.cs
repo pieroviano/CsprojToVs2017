@@ -205,6 +205,18 @@ namespace Project2015To2017.Writing
 		{
 			var projectNode = new XElement("Project", new XAttribute("Sdk", project.ProjectSdk));
 
+			if (!string.IsNullOrWhiteSpace(project.InitialTargets))
+			{
+				projectNode.SetAttributeValue("InitialTargets", project.InitialTargets);
+			}
+
+			// "Build" is what the SDK already defaults to
+			if (!string.IsNullOrWhiteSpace(project.DefaultTargets)
+			    && !string.Equals(project.DefaultTargets, "Build", StringComparison.OrdinalIgnoreCase))
+			{
+				projectNode.SetAttributeValue("DefaultTargets", project.DefaultTargets);
+			}
+
 			if (project.PropertyGroups != null)
 			{
 				projectNode.Add(project.PropertyGroups.Select(RemoveAllNamespaces));

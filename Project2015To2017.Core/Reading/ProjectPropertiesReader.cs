@@ -40,6 +40,9 @@ namespace Project2015To2017.Reading
 				project.ProjectSdk = projectSdk;
 			}
 
+			project.InitialTargets = NullIfBlank(project.ProjectDocument.Root.Attribute("InitialTargets")?.Value);
+			project.DefaultTargets = NullIfBlank(project.ProjectDocument.Root.Attribute("DefaultTargets")?.Value);
+
 			ParseTargetFrameworks(project);
 			if (!project.Valid)
 				return;
@@ -89,6 +92,8 @@ namespace Project2015To2017.Reading
 				.Elements(project.XmlNamespace + "Target")
 				.ToArray();
 		}
+
+		private static string NullIfBlank(string value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
 		private void ParseTargetFrameworks(Project project)
 		{
