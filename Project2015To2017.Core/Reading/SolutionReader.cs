@@ -19,6 +19,8 @@ public sealed class SolutionReader
 	private const string fsProjectGuid = "{F2A71F9B-5D33-465A-A702-920D77279786}";
 	private const string solutionFolderGuid = "{2150E333-8FDC-42A3-9474-1A3956D46DE8}";
 	private const string sharedProjectGuid = "{D954291E-2A0B-460D-934E-DC6B0785DB48}";
+	static SolutionReader() => EncodingSupport.EnsureRegistered();
+
 	public static readonly SolutionReader Instance = new();
 
 	private static readonly Lazy<Regex> crackProjectLine = new(() =>

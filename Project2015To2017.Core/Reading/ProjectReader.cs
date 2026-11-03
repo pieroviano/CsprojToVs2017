@@ -18,6 +18,8 @@ namespace Project2015To2017.Reading
 		private readonly ProjectPropertiesReader projectPropertiesReader;
 		private readonly ILogger logger;
 
+		static ProjectReader() => EncodingSupport.EnsureRegistered();
+
 		public ProjectReader(ILogger logger = null, ConversionOptions conversionOptions = null)
 		{
 			this.logger = logger ?? NoopLogger.Instance;

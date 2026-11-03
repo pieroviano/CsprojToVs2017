@@ -13,6 +13,8 @@ namespace Project2015To2017.Reading
 	{
 		private readonly ILogger logger;
 
+		static AssemblyInfoReader() => EncodingSupport.EnsureRegistered();
+
 		public AssemblyInfoReader(ILogger logger)
 		{
 			this.logger = logger;

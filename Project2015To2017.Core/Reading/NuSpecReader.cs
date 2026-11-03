@@ -10,6 +10,8 @@ namespace Project2015To2017.Reading
 	{
 		private readonly ILogger logger;
 
+		static NuSpecReader() => EncodingSupport.EnsureRegistered();
+
 		public NuSpecReader(ILogger logger)
 		{
 			this.logger = logger;
