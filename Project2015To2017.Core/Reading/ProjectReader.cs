@@ -109,7 +109,7 @@ namespace Project2015To2017.Reading
 						          "use the force option to convert it anyway.";
 						break;
 					case UnsupportedProjectReason.NotSupportedProjectType:
-						message = $"Project '{projectName}': an unsupported project type was detected. We do not support conversion of these projects.";
+						message = DescribeUnsupportedProjectType(projectName, projectDefinition);
 						break;
 				}
 				this.logger.LogError(message);
@@ -129,6 +129,16 @@ namespace Project2015To2017.Reading
 			this.projectCache.Add(filePath, projectDefinition);
 
 			return projectDefinition;
+		}
+
+		private static string DescribeUnsupportedProjectType(string projectName, Project project)
+		{
+			var types = UnsupportedProjectTypes.GetUnsupportedProjectTypes(project);
+			var detected = string.Join(", ", types.Select(t => $"{t.name} {t.guid:B}"));
+			return $"Project '{projectName}': unsupported project type detected in ProjectTypeGuids: {detected}. " +
+			       "These web project types are not supported by the SDK-style project system " +
+			       "(see https://github.com/dotnet/project-system/blob/master/docs/feature-comparison.md). " +
+			       "Use the force option (--force) to convert it anyway.";
 		}
 
 		private Guid? ReadProjectGuid(Project projectDefinition)

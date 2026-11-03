@@ -104,9 +104,11 @@ public sealed class SolutionReader
 		}
 		else
 		{
+			Guid.TryParse(typeGuid, out var parsedGuid);
+			var knownName = UnsupportedProjectTypes.GetUnsupportedProjectTypeName(parsedGuid);
 			logger.LogWarning(
-				"Unsupported project[{Name}] type {Type}",
-				name, typeGuid);
+				"Unsupported project[{Name}] type {Type}{TypeName}: only C#, VB and F# projects are converted, so it is skipped (the force option does not apply to it)",
+				name, typeGuid, knownName == null ? string.Empty : $" ({knownName})");
 		}
 
 		unsupported.Add(path);

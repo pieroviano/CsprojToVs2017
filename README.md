@@ -1,15 +1,17 @@
 [![Build status](https://ci.appveyor.com/api/projects/status/bpo5n2yehpqrxbc4?svg=true)](https://ci.appveyor.com/project/hvanbakel/csprojtovs2017)
-[![NuGet Version](https://img.shields.io/nuget/v/Project2015To2017.svg?label=Nupkg%20Version)](https://www.nuget.org/packages/Project2015To2017)
-[![NuGet Downloads](https://img.shields.io/nuget/dt/Project2015To2017.svg?label=Nupkg%20Downloads)](https://www.nuget.org/packages/Project2015To2017)
-[![VS15 Global Tool NuGet Version](https://img.shields.io/nuget/v/Project2015To2017.Migrate2017.Tool.svg?label=Global%20Tool%20Version)](https://www.nuget.org/packages/Project2015To2017.Migrate2017.Tool)
-[![VS15 Global Tool NuGet Downloads](https://img.shields.io/nuget/dt/Project2015To2017.Migrate2017.Tool.svg?label=Global%20Tool%20Downloads)](https://www.nuget.org/packages/Project2015To2017.Migrate2017.Tool)
-[![VS16 Global Tool NuGet Version](https://img.shields.io/nuget/v/Project2015To2017.Migrate2019.Tool.svg?label=Global%20Tool%20Version)](https://www.nuget.org/packages/Project2015To2017.Migrate2019.Tool)
-[![VS16 Global Tool NuGet Downloads](https://img.shields.io/nuget/dt/Project2015To2017.Migrate2019.Tool.svg?label=Global%20Tool%20Downloads)](https://www.nuget.org/packages/Project2015To2017.Migrate2019.Tool)
+[![NuGet Version](https://img.shields.io/nuget/v/Net4x.Project2015To2017.Base.svg?label=Nupkg%20Version)](https://www.nuget.org/packages/Net4x.Project2015To2017.Base)
+[![NuGet Downloads](https://img.shields.io/nuget/dt/Net4x.Project2015To2017.Base.svg?label=Nupkg%20Downloads)](https://www.nuget.org/packages/Net4x.Project2015To2017.Base)
+[![VS15 Global Tool NuGet Version](https://img.shields.io/nuget/v/Net4x.Project2015To2017.Migrate2017.Tool.svg?label=Global%20Tool%20Version)](https://www.nuget.org/packages/Net4x.Project2015To2017.Migrate2017.Tool)
+[![VS15 Global Tool NuGet Downloads](https://img.shields.io/nuget/dt/Net4x.Project2015To2017.Migrate2017.Tool.svg?label=Global%20Tool%20Downloads)](https://www.nuget.org/packages/Net4x.Project2015To2017.Migrate2017.Tool)
+[![VS16 Global Tool NuGet Version](https://img.shields.io/nuget/v/Net4x.Project2015To2017.Migrate2019.Tool.svg?label=Global%20Tool%20Version)](https://www.nuget.org/packages/Net4x.Project2015To2017.Migrate2019.Tool)
+[![VS16 Global Tool NuGet Downloads](https://img.shields.io/nuget/dt/Net4x.Project2015To2017.Migrate2019.Tool.svg?label=Global%20Tool%20Downloads)](https://www.nuget.org/packages/Net4x.Project2015To2017.Migrate2019.Tool)
 
 # Convert your old project files to the new 2017/2019 format
 With the introduction of Visual Studio 2017, Microsoft added some optimizations to how a project file can be set up. However, no tooling was made available that performed this conversion as it was not necessary to do since Visual Studio 2017 would work with the old format too.
 
 This project converts an existing csproj to the new format, shortening the project file and using all the nice new features that are part of modern Visual Studio versions.
+
+**Alternative:** Microsoft's [.NET Upgrade Assistant](https://learn.microsoft.com/dotnet/core/porting/upgrade-assistant-overview) and `try-convert` are other options for moving to SDK-style projects (#286). Unlike this tool they were not evaluated here; this tool keeps the target framework by default (e.g. `net461` stays `net461`; see `target-frameworks` to change it). See also the [FAQ](#faq).
 
 ## What does it fix?
 There are a number of things [that VS2017+ handles differently](http://www.natemcmaster.com/blog/2017/03/09/vs2015-to-vs2017-upgrade/) that are performed by this tool:
@@ -24,7 +26,7 @@ There are a number of things [that VS2017+ handles differently](http://www.natem
 ## Quick Start
 Assuming you have .NET Core 2.1+ installed you can run this on the command line:
 ```
-dotnet tool install --global Project2015To2017.Migrate2019.Tool
+dotnet tool install --global Net4x.Project2015To2017.Migrate2019.Tool
 ```
 
 This will install the tool for you to use it anywhere you would like. You can then call the tool as shown in the examples below.
@@ -57,7 +59,7 @@ You will have an option to create backups before all critical conversion stages.
 **Note:** There is no need to specify paths if there is only one convertible object (project or solution) in your current working directory.
 The tool will discover them automatically, or inform you in case it can't make definite (and safest) decision.
 
-**Note:** in case you need to migrate to VS2017, not VS2019, install `Project2015To2017.Migrate2017.Tool` instead.
+**Note:** in case you need to migrate to VS2017, not VS2019, install `Net4x.Project2015To2017.Migrate2017.Tool` instead.
 It will provide `dotnet migrate-2017` command with a few tiny behavioral differences to support older VS versions.
 
 ## Commands
@@ -94,9 +96,10 @@ dotnet migrate-2019 migrate -t net40 -t net45
 
 For additional control of the project migration process, you can use the NuGet packages directly from your code.
 
-Add the `Project2015To2017.Migrate2019.Library` package to your project e.g.
+Add the `Net4x.Project2015To2017.Migrate2019.Library` package (it brings the `Net4x.Project2015To2017.Core` and `Net4x.Project2015To2017.Migrate2017.Library` packages) and `Net4x.Project2015To2017.Base` (the `MigrationFacility`) to your project e.g.
 ```
-dotnet add package Project2015To2017.Migrate2019.Library
+dotnet add package Net4x.Project2015To2017.Base
+dotnet add package Net4x.Project2015To2017.Migrate2019.Library
 ```
 
 Then, to apply the default project migration:
@@ -189,3 +192,13 @@ facility.ExecuteMigrate(
 | `W013` | A nuspec dependency has a version range such as `[2.1, 3)`; it becomes the `PackageReference` version and the NuGet UI overwrites it on update, so re-check the range after updates |
 | `W020`-`W021` | `Microsoft.CSharp` / `System.*` NuGet packages that are redundant on modern projects |
 | `W030`-`W034` | Modernization tips: debug types, MSBuild SDK version, old `LangVersion`, PCL profiles, reference aliases |
+
+
+## FAQ
+
+| Question | Answer |
+|----------|--------|
+| Which NuGet packages exist? (#269, #256) | All ship under the `Net4x.` prefix: `Net4x.Project2015To2017.Base` (`MigrationFacility`), `.Core`, `.Migrate2017.Library`, `.Migrate2019.Library`, and the tools `.Migrate2017.Tool` / `.Migrate2019.Tool`. `Migrate2019.Library` depends on `Core` and `Migrate2017.Library`; `Base` depends on `Core` and bundles the `Migrate2017.Library` assembly. The `Mcp.Server` project is not packed by the regular build (`GeneratePackageOnBuild` is false) and is not on nuget.org. The old unprefixed ids (`Project2015To2017.*`) are the upstream project's. The `net461` tool builds ship a `.exe.config` with binding redirects (`AutoGenerateBindingRedirects` in `Directory.Build.props`, the workaround for #256), so the `net461` zip does not need manual redirects |
+| Can a VS2019 project be converted back to the VS2017 format? (#287) | No. The tool only converts legacy projects to SDK-style; there is no backward conversion. `migrate-2017` / `migrate-2019` only choose the conventions of the output |
+| Why is my ASP.NET project reported as unsupported? (#274) | Projects whose `ProjectTypeGuids` contain ASP.NET 5 or ASP.NET MVC 1-5 are refused, and the message names the detected type. `--force` overrides that check (the project is then converted with no guarantee that it builds or runs). Projects in a `.sln` whose solution project type is not C#, VB or F# (e.g. an ASP.NET 5 `.xproj` entry) are skipped with a warning and `--force` does not apply to them. Adding support for these project types is declined |
+| Is there a workaround for ASP.NET MVC projects? (#274) | Reported by users in the issue, not verified here: remove `ProjectTypeGuids` from the csproj, migrate it, then replace the `Sdk` attribute with [MSBuild.SDK.SystemWeb](https://github.com/CZEMacLeod/MSBuild.SDK.SystemWeb) as described in its README |
