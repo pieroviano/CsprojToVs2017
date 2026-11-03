@@ -14,9 +14,9 @@
         <NoWarn>NU1900</NoWarn>
     </PropertyGroup>
     <ItemGroup>
-      <Compile Remove="Properties\**" />
-      <EmbeddedResource Remove="Properties\**" />
-      <None Remove="Properties\**" />
+        <Compile Remove="Properties\**" />
+        <EmbeddedResource Remove="Properties\**" />
+        <None Remove="Properties\**" />
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="DotNet.Glob" Version="3.0.5" />
