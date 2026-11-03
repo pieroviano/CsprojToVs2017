@@ -111,6 +111,10 @@ namespace Project2015To2017.Transforms
 					case "MinimumVisualStudioVersion":
 					case "VisualStudioVersion":
 					case "OldToolsVersion":
+					// metadata written by old VS templates and upgrade wizards, meaningless to the SDK
+					case "ProductVersion":
+					case "FileUpgradeFlags":
+					case "UpgradeBackupLocation":
 					// legacy frameworks
 					case "TargetFrameworkIdentifier" when !hasParentCondition:
 					case "TargetFrameworkProfile" when !hasParentCondition && emptyValue:
