@@ -68,6 +68,7 @@ namespace Project2015To2017.Migrate2017.Transforms
 				.Where(x => x.Name.LocalName != "Compile")
 				.Select(x => x.ExtractIncludeItemPath().value)
 				.Where(x => !string.IsNullOrEmpty(x))
+				.Select(x => x.UnescapeMSBuild())
 				.Where(x => x.EndsWith("." + definition.CodeFileExtension, StringComparison.OrdinalIgnoreCase))
 				.ToImmutableArray();
 
@@ -111,7 +112,9 @@ namespace Project2015To2017.Migrate2017.Transforms
 						.SelectMany(x => x.Elements())
 						.Where(x => x.Name.LocalName == "Compile")
 						.Select(x => x.ExtractIncludeItemPath().value)
-						.Where(x => !string.IsNullOrEmpty(x));
+						.Where(x => !string.IsNullOrEmpty(x))
+						// MSBuild unescapes %XX in items (RelayCommand%28Of T%29.vb is RelayCommand(Of T).vb on disk)
+						.Select(x => x.UnescapeMSBuild());
 
 					// Do file search, find all real files matching glob pattern
 					var nonReferencedWildcardMatchingItems = definition
@@ -138,7 +141,7 @@ namespace Project2015To2017.Migrate2017.Transforms
 				foreach (var otherIncludeMatchingWildcard in otherIncludedFilesMatchingWildcard)
 				{
 					var removeOtherInclude = new XElement(definition.XmlNamespace + "Compile");
-					removeOtherInclude.Add(new XAttribute("Remove", otherIncludeMatchingWildcard));
+					removeOtherInclude.Add(new XAttribute("Remove", otherIncludeMatchingWildcard.EscapeMSBuild()));
 					itemGroup.Add(removeOtherInclude);
 				}
 
