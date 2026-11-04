@@ -3,16 +3,17 @@
     <PropertyGroup>
         <PackageOutputPath>$(SolutionDir)Packages/</PackageOutputPath>
         <!-- Only the tool is packaged: without Pack=true a package would have the same id and version but not be installable as a tool. -->
-        <GeneratePackageOnBuild Condition="$(Pack) == 'true'">True</GeneratePackageOnBuild>
         <IsPackable Condition="$(Pack) != 'true'">false</IsPackable>
+        <!-- Net4x.CleanCache defaults this to true, and then pack would not compile: it would package whatever is already in bin. -->
+        <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
         <Version>$(VersionPrefix).$(VersionSuffix)</Version>
         <TargetFrameworks Condition="$(Pack) != 'true'">net461;net8.0</TargetFrameworks>
         <TargetFramework Condition="$(Pack) == 'true'">net8.0</TargetFramework>
         <PackAsTool Condition="$(Pack) == 'true'">True</PackAsTool>
-        <ToolCommandName>migrate-netstandard</ToolCommandName>
+        <ToolCommandName>dotnet-migrate-standard</ToolCommandName>
         <!-- Net4x.CleanCache defaults IsPublishable to false; a tool package is packed from the publish output, so it would be empty. -->
         <IsPublishable Condition="$(Pack) == 'true'">true</IsPublishable>
-        <AssemblyName>migrate-netstandard</AssemblyName>
+        <AssemblyName>dotnet-migrate-standard</AssemblyName>
         <PackageId>Net4x.Project2015To2017.Migrate2019.Tool</PackageId>
         <Product>Project2015To2017.Migrate2019.Tool</Product>
         <OutputType>Exe</OutputType>

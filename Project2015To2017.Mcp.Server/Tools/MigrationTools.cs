@@ -10,7 +10,7 @@ using Project2015To2017.Writing;
 namespace Project2015To2017.Mcp.Server.Tools;
 
 /// <summary>
-/// MCP tools that expose the non-interactive <c>migrate-netstandard</c> operations.
+/// MCP tools that expose the non-interactive <c>dotnet-migrate-standard</c> operations.
 /// Each tool mirrors the corresponding command in
 /// Project2015To2017.Migrate2019.Tool/Program.cs, but drives <see cref="MigrationFacility"/>
 /// directly so all log output can be captured and returned in the tool result.

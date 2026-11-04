@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 CsprojToVs2017 converts legacy (VS2015-era) MSBuild project files to the modern SDK-style format.
 It ships as a set of NuGet packages under the `Net4x.*` prefix, plus two .NET global tools
-(`dotnet migrate-2017`, `migrate-netstandard`) and an MCP server.
+(`dotnet migrate-2017`, `dotnet migrate-standard`) and an MCP server.
 
 ## Commands
 
@@ -38,8 +38,8 @@ them from multi-targeting (`net461;net6.0` / `net461;net8.0`) to a single TFM wi
 dotnet pack ./Project2015To2017.Migrate2019.Tool/Project2015To2017.Migrate2019.Tool.csproj -c Release --force /p:Pack=true
 ```
 
-The 2019 tool's package installs the `migrate-netstandard` command (no `dotnet` prefix), and `Pack=true`
-is the only way to get a package from that project: a plain build or pack produces none.
+Both tools are packaged only with `Pack=true`: a plain build or pack of those projects produces no
+package. The 2019 tool installs the `dotnet migrate-standard` command (`dotnet-migrate-standard` executable).
 
 Library projects have `GeneratePackageOnBuild=true`, so a plain `dotnet build` already produces
 nupkgs. They go to `$(SolutionDir)Packages/` — **build through the .sln**, because building a single
@@ -63,7 +63,7 @@ Project2015To2017.Core                 engine: model, readers, writer, pipeline,
 
 front ends (all built on MigrationFacility):
   Project2015To2017.Migrate2017.Tool     dotnet migrate-2017
-  Project2015To2017.Migrate2019.Tool     migrate-netstandard
+  Project2015To2017.Migrate2019.Tool     dotnet migrate-standard
   Project2015To2017.Mcp.Server           MCP stdio server, dotnet-migrate-2019-mcp
 ```
 

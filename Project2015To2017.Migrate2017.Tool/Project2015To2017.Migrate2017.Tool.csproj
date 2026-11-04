@@ -2,11 +2,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
         <PackageOutputPath>$(SolutionDir)Packages/</PackageOutputPath>
-        <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+        <!-- Only the tool is packaged: without Pack=true a package would have the same id and version but not be installable as a tool. -->
+        <IsPackable Condition="$(Pack) != 'true'">false</IsPackable>
+        <!-- Net4x.CleanCache defaults this to true, and then pack would not compile: it would package whatever is already in bin. -->
+        <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
         <Version>$(VersionPrefix).$(VersionSuffix)</Version>
         <TargetFrameworks Condition="$(Pack) != 'true'">net461;net6.0</TargetFrameworks>
         <TargetFramework Condition="$(Pack) == 'true'">net6.0</TargetFramework>
         <PackAsTool Condition="$(Pack) == 'true'">True</PackAsTool>
+        <!-- Net4x.CleanCache defaults IsPublishable to false; a tool package is packed from the publish output, so it would be empty. -->
+        <IsPublishable Condition="$(Pack) == 'true'">true</IsPublishable>
         <PackageId>Net4x.$(ProjectName)</PackageId>
         <AssemblyName>dotnet-migrate-2017</AssemblyName>
         <PackageId>Net4x.Project2015To2017.Migrate2017.Tool</PackageId>

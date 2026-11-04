@@ -23,7 +23,7 @@ There are a number of things [that VS2017+ handles differently](http://www.natem
 6. Turning `PreBuildEvent` / `PostBuildEvent` properties into `Exec` targets (`$(ProjectDir)`-style macros do not expand in the property form); empty events are dropped
 
 ## Quick Start
-Assuming you have .NET Core 2.1+ installed you can run this on the command line:
+Assuming you have the .NET 8 runtime installed you can run this on the command line:
 ```
 dotnet tool install --global Net4x.Project2015To2017.Migrate2019.Tool
 ```
@@ -31,25 +31,25 @@ dotnet tool install --global Net4x.Project2015To2017.Migrate2019.Tool
 This will install the tool for you to use it anywhere you would like. You can then call the tool as shown in the examples below.
 
 ```
-migrate-netstandard wizard "D:\Path\To\My\TestProject.csproj"
+dotnet migrate-standard wizard "D:\Path\To\My\TestProject.csproj"
 ```
 
 Or
 
 ```
-migrate-netstandard wizard "D:\Path\To\My\TestProject.sln"
+dotnet migrate-standard wizard "D:\Path\To\My\TestProject.sln"
 ```
 
 Or
 
 ```
-migrate-netstandard wizard .\MyProjectDirectory
+dotnet migrate-standard wizard .\MyProjectDirectory
 ```
 
 Or even
 
 ```
-migrate-netstandard wizard **\*
+dotnet migrate-standard wizard **\*
 ```
 
 This will start the interactive wizard, which will guide you through the conversion process.
@@ -88,7 +88,7 @@ Not all flags are supported by all commands, verify help output of the command t
 In case you need to specify multiple values for option, specify it multiple times:
 
 ```
-migrate-netstandard migrate -t net40 -t net45
+dotnet migrate-standard migrate -t net40 -t net45
 ```
 
 ## Use as a NuGet library from your own code
@@ -198,6 +198,6 @@ facility.ExecuteMigrate(
 | Question | Answer |
 |----------|--------|
 | Which NuGet packages exist? (#269, #256) | All ship under the `Net4x.` prefix: `Net4x.Project2015To2017.Base` (`MigrationFacility`), `.Core`, `.Migrate2017.Library`, `.Migrate2019.Library`, and the tools `.Migrate2017.Tool` / `.Migrate2019.Tool`. `Migrate2019.Library` depends on `Core` and `Migrate2017.Library`; `Base` depends on `Core` and bundles the `Migrate2017.Library` assembly. The `Mcp.Server` project is not packed by the regular build (`GeneratePackageOnBuild` is false) and is not on nuget.org. The old unprefixed ids (`Project2015To2017.*`) are the upstream project's. The `net461` tool builds ship a `.exe.config` with binding redirects (`AutoGenerateBindingRedirects` in `Directory.Build.props`, the workaround for #256), so the `net461` zip does not need manual redirects |
-| Can a VS2019 project be converted back to the VS2017 format? (#287) | No. The tool only converts legacy projects to SDK-style; there is no backward conversion. `migrate-2017` / `migrate-2019` only choose the conventions of the output |
+| Can a VS2019 project be converted back to the VS2017 format? (#287) | No. The tool only converts legacy projects to SDK-style; there is no backward conversion. `migrate-2017` / `migrate-standard` only choose the conventions of the output |
 | Why is my ASP.NET project reported as unsupported? (#274) | Projects whose `ProjectTypeGuids` contain ASP.NET 5 or ASP.NET MVC 1-5 are refused, and the message names the detected type. `--force` overrides that check (the project is then converted with no guarantee that it builds or runs). Projects in a `.sln` whose solution project type is not C#, VB or F# (e.g. an ASP.NET 5 `.xproj` entry) are skipped with a warning and `--force` does not apply to them. Adding support for these project types is declined |
 | Is there a workaround for ASP.NET MVC projects? (#274) | Reported by users in the issue, not verified here: remove `ProjectTypeGuids` from the csproj, migrate it, then replace the `Sdk` attribute with [MSBuild.SDK.SystemWeb](https://github.com/CZEMacLeod/MSBuild.SDK.SystemWeb) as described in its README |

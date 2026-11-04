@@ -5,7 +5,7 @@ introduced with Visual Studio 2017. Part of
 [CsprojToVs2017](https://github.com/hvanbakel/CsprojToVs2017).
 
 **Install this only if you need to stay on VS2017 conventions.** For current work use
-`Net4x.Project2015To2017.Migrate2019.Tool`, which provides `migrate-netstandard` and picks proper
+`Net4x.Project2015To2017.Migrate2019.Tool`, which provides `dotnet migrate-standard` and picks proper
 project SDKs for desktop and mobile projects.
 
 ## Installation
@@ -79,7 +79,7 @@ dotnet migrate-2017 migrate -t net40 -t net45
 
 ## Related packages
 
-* `Net4x.Project2015To2017.Migrate2019.Tool` — `migrate-netstandard`, the recommended tool
+* `Net4x.Project2015To2017.Migrate2019.Tool` — `dotnet migrate-standard`, the recommended tool
 * `Net4x.Project2015To2017.Migrate2017.Library` — the VS2017 transformation and diagnostic sets
 * `Net4x.Project2015To2017.Base` — `MigrationFacility`, the high-level orchestration entry point
 * `Net4x.Project2015To2017.Core` — project model, readers, writer, transformation and analysis engine

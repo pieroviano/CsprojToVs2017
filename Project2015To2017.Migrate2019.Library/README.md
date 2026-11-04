@@ -52,7 +52,7 @@ facility.ExecuteMigrate(
 |-----|----------|
 | `Vs16TransformationSet.Instance` | The full migration pipeline: reading, generic simplification for VS 16.0, then the VS16 transformations. Pass this to `ExecuteMigrate`. |
 | `Vs16TransformationSet.TrueInstance` | Only the VS16-specific transformations, for composing your own chain. |
-| `Vs16ModernizationTransformationSet.Instance` | Cleanups for projects that are already SDK-style; currently the VS15 modernization transformations, chained. Note `TrueInstance` is only the VS16 additions (none yet): chain it after `Vs15ModernizationTransformationSet.TrueInstance`, as `migrate-netstandard modernize` does. |
+| `Vs16ModernizationTransformationSet.Instance` | Cleanups for projects that are already SDK-style; currently the VS15 modernization transformations, chained. Note `TrueInstance` is only the VS16 additions (none yet): chain it after `Vs15ModernizationTransformationSet.TrueInstance`, as `dotnet migrate-standard modernize` does. |
 
 `Vs16TransformationSet.TargetVisualStudioVersion` is `16.0`.
 
@@ -99,7 +99,7 @@ facility.ExecuteMigrate(new[] { @"C:\path\to\Solution.sln" }, resultTransforms);
 * `Net4x.Project2015To2017.Core` — project model, readers, writer, transformation and analysis engine
 * `Net4x.Project2015To2017.Base` — `MigrationFacility`, the high-level orchestration entry point
 * `Net4x.Project2015To2017.Migrate2017.Library` — VS2017 (VS15) sets, which this package builds on
-* `Net4x.Project2015To2017.Migrate2019.Tool` — `migrate-netstandard` global tool
+* `Net4x.Project2015To2017.Migrate2019.Tool` — `dotnet migrate-standard` global tool
 * `Net4x.Project2015To2017.Mcp.Server` — MCP server exposing migration to AI agents
 
 ## License

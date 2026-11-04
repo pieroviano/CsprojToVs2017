@@ -4,7 +4,7 @@ Model Context Protocol (MCP) server that exposes the
 [CsprojToVs2017](https://github.com/hvanbakel/CsprojToVs2017) migration engine to AI agents, so an
 assistant can analyze, evaluate and migrate legacy MSBuild projects to the modern SDK-style format.
 
-It is the same engine as the `migrate-netstandard` global tool — `MigrationFacility` driven by
+It is the same engine as the `dotnet migrate-standard` global tool — `MigrationFacility` driven by
 `Vs16TransformationSet` and `Vs16DiagnosticSet` — reachable over JSON-RPC instead of a command line.
 
 ## Installation
@@ -100,7 +100,7 @@ console.
 
 ## Related packages
 
-* `Net4x.Project2015To2017.Migrate2019.Tool` — `migrate-netstandard`, the same operations as a CLI
+* `Net4x.Project2015To2017.Migrate2019.Tool` — `dotnet migrate-standard`, the same operations as a CLI
 * `Net4x.Project2015To2017.Migrate2019.Library` — the VS2019 transformation and diagnostic sets
 * `Net4x.Project2015To2017.Base` — `MigrationFacility`, the high-level orchestration entry point
 * `Net4x.Project2015To2017.Core` — project model, readers, writer, transformation and analysis engine

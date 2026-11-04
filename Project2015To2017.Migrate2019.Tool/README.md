@@ -10,7 +10,7 @@ format used by Visual Studio 2019 and later. Part of
 dotnet tool install --global Net4x.Project2015To2017.Migrate2019.Tool
 ```
 
-Requires the .NET 8 runtime. The tool is invoked as `migrate-netstandard`.
+Requires the .NET 8 runtime. The tool is invoked as `dotnet migrate-standard`.
 
 To migrate to VS2017 conventions instead, install `Net4x.Project2015To2017.Migrate2017.Tool`, which
 provides `dotnet migrate-2017` with a few small behavioural differences for older Visual Studio
@@ -19,10 +19,10 @@ versions.
 ## Quick start
 
 ```
-migrate-netstandard wizard "D:\Path\To\My\TestProject.csproj"
-migrate-netstandard wizard "D:\Path\To\My\TestProject.sln"
-migrate-netstandard wizard .\MyProjectDirectory
-migrate-netstandard wizard **\*
+dotnet migrate-standard wizard "D:\Path\To\My\TestProject.csproj"
+dotnet migrate-standard wizard "D:\Path\To\My\TestProject.sln"
+dotnet migrate-standard wizard .\MyProjectDirectory
+dotnet migrate-standard wizard **\*
 ```
 
 The wizard is interactive and walks you through the conversion, offering to create backups before
@@ -71,12 +71,12 @@ The tool:
 | `-v\|--verbosity <LEVEL>` | all | `q[uiet]`, `m[inimal]`, `n[ormal]`, `d[etailed]`, `diag[nostic]` |
 | `-h\|--help` | all | Show help for the command |
 
-Not every option applies to every command — check `migrate-netstandard <command> --help`.
+Not every option applies to every command — check `dotnet migrate-standard <command> --help`.
 
 Repeat an option to pass multiple values:
 
 ```
-migrate-netstandard migrate -t net40 -t net45
+dotnet migrate-standard migrate -t net40 -t net45
 ```
 
 ## Migrating from your own code
