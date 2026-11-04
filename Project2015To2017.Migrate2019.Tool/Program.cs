@@ -53,7 +53,7 @@ namespace Project2015To2017.Migrate2019.Tool
 			result.ShowHelpOrErrorIfAppropriate();
 
 			var command = result.AppliedCommand();
-			var globalOptions = result["dotnet-migrate-2019"];
+			var globalOptions = result["migrate-netstandard"];
 			ProgramBase.ApplyVerbosity(result, globalOptions);
 
 			Log.Verbose(result.Diagram());
@@ -139,7 +139,7 @@ namespace Project2015To2017.Migrate2019.Tool
 		}
 
 		private static Command RootCommand() =>
-			Command("dotnet-migrate-2019",
+			Command("migrate-netstandard",
 				".NET Project Migration Tool",
 				NoArguments(),
 				ProgramBase.Wizard(),

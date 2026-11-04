@@ -5,7 +5,7 @@ that converts legacy (VS2015-era) MSBuild project files to the modern SDK-style 
 
 This package provides `MigrationFacility`, the façade that ties together file discovery, project and
 solution parsing, transformation and analysis. It is what the `dotnet migrate-2017` /
-`dotnet migrate-2019` global tools and the MCP server are built on, and it is the package to use when
+`migrate-netstandard` global tools and the MCP server are built on, and it is the package to use when
 you want to drive migration from your own code.
 
 ## Installation
@@ -93,7 +93,7 @@ converting a single target when you do not need the facility's discovery and rep
 * `Net4x.Project2015To2017.Core` — project model, readers, writer, transformation and analysis engine
 * `Net4x.Project2015To2017.Migrate2017.Library` — VS2017 (VS15) transformation and diagnostic sets
 * `Net4x.Project2015To2017.Migrate2019.Library` — VS2019 (VS16) transformation and diagnostic sets
-* `Net4x.Project2015To2017.Migrate2019.Tool` — `dotnet migrate-2019` global tool
+* `Net4x.Project2015To2017.Migrate2019.Tool` — `migrate-netstandard` global tool
 * `Net4x.Project2015To2017.Mcp.Server` — MCP server exposing migration to AI agents
 
 ## License

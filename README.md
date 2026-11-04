@@ -31,25 +31,25 @@ dotnet tool install --global Net4x.Project2015To2017.Migrate2019.Tool
 This will install the tool for you to use it anywhere you would like. You can then call the tool as shown in the examples below.
 
 ```
-dotnet migrate-2019 wizard "D:\Path\To\My\TestProject.csproj"
+migrate-netstandard wizard "D:\Path\To\My\TestProject.csproj"
 ```
 
 Or
 
 ```
-dotnet migrate-2019 wizard "D:\Path\To\My\TestProject.sln"
+migrate-netstandard wizard "D:\Path\To\My\TestProject.sln"
 ```
 
 Or
 
 ```
-dotnet migrate-2019 wizard .\MyProjectDirectory
+migrate-netstandard wizard .\MyProjectDirectory
 ```
 
 Or even
 
 ```
-dotnet migrate-2019 wizard **\*
+migrate-netstandard wizard **\*
 ```
 
 This will start the interactive wizard, which will guide you through the conversion process.
@@ -88,7 +88,7 @@ Not all flags are supported by all commands, verify help output of the command t
 In case you need to specify multiple values for option, specify it multiple times:
 
 ```
-dotnet migrate-2019 migrate -t net40 -t net45
+migrate-netstandard migrate -t net40 -t net45
 ```
 
 ## Use as a NuGet library from your own code

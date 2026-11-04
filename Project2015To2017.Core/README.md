@@ -83,7 +83,7 @@ want the pipeline to stay silent.
 * `Net4x.Project2015To2017.Base` — `MigrationFacility`, the high-level orchestration entry point
 * `Net4x.Project2015To2017.Migrate2017.Library` — VS2017 (VS15) transformation and diagnostic sets
 * `Net4x.Project2015To2017.Migrate2019.Library` — VS2019 (VS16) transformation and diagnostic sets
-* `Net4x.Project2015To2017.Migrate2019.Tool` — `dotnet migrate-2019` global tool
+* `Net4x.Project2015To2017.Migrate2019.Tool` — `migrate-netstandard` global tool
 * `Net4x.Project2015To2017.Mcp.Server` — MCP server exposing migration to AI agents
 
 ## License
