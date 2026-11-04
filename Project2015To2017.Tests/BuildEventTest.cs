@@ -162,12 +162,12 @@ xcopy ""$(TargetDir)$(TargetName).pdb"" ""$(SolutionDir)..\_bin\"" /y /c</PostBu
 				"<PropertyGroup><PreBuildEvent>echo pre</PreBuildEvent><PostBuildEvent>echo post</PostBuildEvent></PropertyGroup>"),
 				nameof(RepeatedProcessingOfTheSameProjectDoesNotDuplicate));
 			var options = new ConversionOptions { ProjectCache = new DefaultProjectCache() };
-			var converter = new ProjectConverter(NoopLogger.Instance, Vs15TransformationSet.Instance, options);
 
 			string first = null;
 			for (var pass = 0; pass < 4; pass++)
 			{
-				var project = converter.ProcessProjectFile(file, null);
+				// a new converter per pass: one converter transforms a file only once, the shared cache hands back the same Project
+				var project = new ProjectConverter(NoopLogger.Instance, Vs15TransformationSet.Instance, options).ProcessProjectFile(file, null);
 				var xml = new ProjectWriter().CreateXml(project);
 				first = first ?? xml.ToString();
 				Assert.Equal(first, xml.ToString());

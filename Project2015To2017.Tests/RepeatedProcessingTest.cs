@@ -48,11 +48,12 @@ namespace Project2015To2017.Tests
 			File.WriteAllText(Path.Combine(file.DirectoryName, "Properties", "AssemblyInfo.cs"), assemblyInfo);
 
 			var options = new ConversionOptions { ProjectCache = new DefaultProjectCache() };
-			var converter = new ProjectConverter(NoopLogger.Instance, Vs15TransformationSet.Instance, options);
 
 			string first = null;
 			for (var pass = 0; pass < 4; pass++)
 			{
+				// a new converter per pass: one converter transforms a file only once, the shared cache hands back the same Project
+				var converter = new ProjectConverter(NoopLogger.Instance, Vs15TransformationSet.Instance, options);
 				var xml = new ProjectWriter().CreateXml(converter.ProcessProjectFile(file, null));
 				AssertNoRepeatedProperties(xml);
 				var props = string.Concat(xml.Elements("PropertyGroup"));

@@ -24,6 +24,10 @@ namespace Project2015To2017
 		private readonly ProjectReader projectReader;
 		private readonly ITransformationSet transformationSet;
 
+		/// <summary>Projects already transformed by this converter, by full path (OS-appropriate case sensitivity).</summary>
+		private readonly Dictionary<string, Project> processed = new Dictionary<string, Project>(
+			Path.DirectorySeparatorChar == '\\' ? System.StringComparer.OrdinalIgnoreCase : System.StringComparer.Ordinal);
+
 		public ProjectConverter(
 			ILogger logger,
 			ITransformationSet transformationSet,
@@ -57,6 +61,13 @@ namespace Project2015To2017
 			}
 		}
 
+		/// <summary>
+		/// Reads and transforms a project file. A given file is transformed only once per <see cref="ProjectConverter"/>:
+		/// reaching it again (several solutions, a solution and its project, overlapping globs) returns the same
+		/// <see cref="Project"/> unchanged, since running the transformations over their own output is not idempotent.
+		/// The first <paramref name="solution"/> and <paramref name="reference"/> win. Failed or skipped projects are not
+		/// remembered. A new converter always transforms again.
+		/// </summary>
 		public Project ProcessProjectFile(FileInfo file, Solution solution, ProjectReference reference = null)
 		{
 			if (!Validate(file, logger))
@@ -68,6 +79,12 @@ namespace Project2015To2017
 			{
 				logger.LogInformation("Project {ProjectName} is already SDK-style, skipping it as requested", file.Name);
 				return null;
+			}
+
+			if (processed.TryGetValue(file.FullName, out var already))
+			{
+				logger.LogDebug("Project {ProjectName} was already processed, reusing the result", file.Name);
+				return already;
 			}
 
 			var project = projectReader.Read(file);
@@ -105,6 +122,7 @@ namespace Project2015To2017
 				transform.Transform(project);
 			}
 
+			processed[file.FullName] = project;
 			return project;
 		}
 

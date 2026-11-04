@@ -46,8 +46,6 @@ Or
 dotnet migrate-standard wizard "D:\Path\To\My\TestProject.slnx"
 ```
 
-`.slnx` files are read as the real format: `<Project Path="...">` under `<Solution>` or nested `<Folder>`; `Type` (GUID or friendly name such as `C#`, `Classic VB`) is optional and, when absent, the project type comes from the file extension; `DisplayName` and `Id` are honoured; both slash styles work. `.vcxproj`, `.sqlproj`, `.shproj` and other non-C#/VB/F# entries are skipped with a warning naming the extension or `Type`. The `.slnx` itself is never rewritten.
-
 Or
 
 ```
@@ -62,6 +60,8 @@ dotnet migrate-standard wizard **\*
 
 This will start the interactive wizard, which will guide you through the conversion process.
 You will have an option to create backups before all critical conversion stages.
+
+`.slnx` files are read as the real format: `<Project Path="...">` under `<Solution>` or nested `<Folder>`; `Type` (GUID or friendly name such as `C#`, `Classic VB`) is optional and, when absent, the project type comes from the file extension; `DisplayName` and `Id` are honoured; both slash styles work. `.vcxproj`, `.sqlproj` and other non-C#/VB/F# entries are skipped with a warning naming the extension or `Type`; shared projects (`.shproj`) get their own message. The `.slnx` itself is never rewritten.
 
 **Note:** There is no need to specify paths if there is only one convertible object (project or solution) in your current working directory.
 The tool will discover them automatically, or inform you in case it can't make definite (and safest) decision.
