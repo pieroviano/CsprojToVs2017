@@ -146,15 +146,9 @@ namespace Project2015To2017
 				Logger.LogTrace("Processing {Item}", file);
 				try
 				{
-					switch (extension)
+					switch (extension.ToLowerInvariant())
 					{
 						case ".sln":
-						{
-							var solution = SolutionReader.Instance.Read(file, Logger);
-							convertedSolutions.Add(solution);
-							convertedProjects.AddRange(converter.ProcessSolutionFile(solution).Where(x => x != null));
-							break;
-						}
 						case ".slnx":
 						{
 							var solution = SolutionReader.Instance.Read(file, Logger);

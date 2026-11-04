@@ -19,17 +19,9 @@ namespace Project2015To2017
 			{
 				var file = new FileInfo(target);
 
-				switch (extension)
+				switch (extension.ToLowerInvariant())
 				{
 					case ".sln":
-						{
-							var solution = SolutionReader.Instance.Read(file, logger);
-							foreach (var project in self.ProcessSolutionFile(solution))
-							{
-								yield return project;
-							}
-							break;
-						}
 					case ".slnx":
 						{
 							var solution = SolutionReader.Instance.Read(file, logger);
@@ -53,7 +45,11 @@ namespace Project2015To2017
 			}
 
 			// Process the only solution in given directory
-			var solutionFiles = Directory.EnumerateFiles(target, "*.sln", SearchOption.TopDirectoryOnly).ToArray();
+			// ("*.sln" can also match ".slnx" on .NET Framework, so filter on the exact extension)
+			var solutionFiles = Directory.EnumerateFiles(target, "*.sln*", SearchOption.TopDirectoryOnly)
+				.Where(x => Path.GetExtension(x).Equals(".sln", StringComparison.OrdinalIgnoreCase)
+				            || Path.GetExtension(x).Equals(".slnx", StringComparison.OrdinalIgnoreCase))
+				.ToArray();
 			if (solutionFiles.Length == 1)
 			{
 				var solution = SolutionReader.Instance.Read(solutionFiles[0], logger);

@@ -17,8 +17,22 @@ public sealed class SolutionReader
 	private const string cpsCsProjectGuid = "{9A19103F-16F7-4668-BE54-9A1E7A4F7556}";
 	private const string cpsVbProjectGuid = "{778DAE3C-4631-46EA-AA77-85C1314464D9}";
 	private const string fsProjectGuid = "{F2A71F9B-5D33-465A-A702-920D77279786}";
+	private const string sdkFsProjectGuid = "{6EC3EE1D-3C4E-46DD-8F32-0CC8E7565705}";
 	private const string solutionFolderGuid = "{2150E333-8FDC-42A3-9474-1A3956D46DE8}";
 	private const string sharedProjectGuid = "{D954291E-2A0B-460D-934E-DC6B0785DB48}";
+
+	// Friendly project type names accepted by the .slnx Type attribute (case-insensitive).
+	private static readonly Dictionary<string, string> slnxTypeNames = new(StringComparer.OrdinalIgnoreCase)
+	{
+		{ "C#", cpsCsProjectGuid },
+		{ "VB", cpsVbProjectGuid },
+		{ "F#", sdkFsProjectGuid },
+		{ "Classic C#", csProjectGuid },
+		{ "Classic VB", vbProjectGuid },
+		{ "Classic F#", fsProjectGuid },
+		{ "Shared", sharedProjectGuid }
+	};
+
 	static SolutionReader() => EncodingSupport.EnsureRegistered();
 
 	public static readonly SolutionReader Instance = new();
@@ -108,7 +122,7 @@ public sealed class SolutionReader
 			var knownName = UnsupportedProjectTypes.GetUnsupportedProjectTypeName(parsedGuid);
 			logger.LogWarning(
 				"Unsupported project[{Name}] type {Type}{TypeName}: only C#, VB and F# projects are converted, so it is skipped (the force option does not apply to it)",
-				name, typeGuid, knownName == null ? string.Empty : $" ({knownName})");
+				name, typeGuid ?? "(unknown)", knownName == null ? string.Empty : $" ({knownName})");
 		}
 
 		unsupported.Add(path);
@@ -121,7 +135,8 @@ public sealed class SolutionReader
 		       string.Equals(guid, cpsProjectGuid, StringComparison.OrdinalIgnoreCase) ||
 		       string.Equals(guid, cpsCsProjectGuid, StringComparison.OrdinalIgnoreCase) ||
 		       string.Equals(guid, cpsVbProjectGuid, StringComparison.OrdinalIgnoreCase) ||
-		       string.Equals(guid, fsProjectGuid, StringComparison.OrdinalIgnoreCase);
+		       string.Equals(guid, fsProjectGuid, StringComparison.OrdinalIgnoreCase) ||
+		       string.Equals(guid, sdkFsProjectGuid, StringComparison.OrdinalIgnoreCase);
 	}
 
 	private bool ParseFirstProjectLine(
@@ -197,7 +212,7 @@ public sealed class SolutionReader
 
 	#endregion
 
-	#region .slnx (VS 2026+) support
+	#region .slnx support (VS 2022 17.13+)
 
 	private void ReadSlnx(
 		FileInfo solutionFile,
@@ -216,9 +231,14 @@ public sealed class SolutionReader
 				$"Failed to parse '{solutionFile.FullName}' as .slnx XML.", ex);
 		}
 
+		// <Project> elements live directly under <Solution> or a (nested) <Folder>; other elements that
+		// merely share a child name (BuildDependency, Build, Deploy, Platform, File) are not projects.
 		var projectElements = doc
 			.Descendants()
-			.Where(e => e.Name.LocalName.Equals("Project", StringComparison.OrdinalIgnoreCase));
+			.Where(e => e.Name.LocalName.Equals("Project", StringComparison.OrdinalIgnoreCase)
+			            && e.Parent != null
+			            && (e.Parent.Name.LocalName.Equals("Solution", StringComparison.OrdinalIgnoreCase)
+			                || e.Parent.Name.LocalName.Equals("Folder", StringComparison.OrdinalIgnoreCase)));
 
 		foreach (var element in projectElements)
 		{
@@ -230,19 +250,39 @@ public sealed class SolutionReader
 				continue;
 			}
 
-			var projectTypeGuid = GetAttributeValue(element,
-				"TypeGuid", "ProjectTypeGuid", "Type");
-
 			var name = GetAttributeValue(element,
-				           "Name", "ProjectName", "Title")
+				           "DisplayName", "Name", "ProjectName", "Title")
 			           ?? Path.GetFileNameWithoutExtension(path);
 
 			var guidText = GetAttributeValue(element,
 				"ProjectGuid", "Guid", "Id", "ProjectId");
 
+			var declaredType = GetAttributeValue(element,
+				"TypeGuid", "ProjectTypeGuid", "Type");
+
+			// An explicit type (GUID or friendly name) wins; without one the file extension decides.
+			string projectTypeGuid;
+			string typeDescription;
+			if (!string.IsNullOrWhiteSpace(declaredType))
+			{
+				projectTypeGuid = ResolveSlnxType(declaredType);
+				typeDescription = projectTypeGuid ?? declaredType;
+			}
+			else
+			{
+				var extension = Path.GetExtension(path).ToLowerInvariant();
+				projectTypeGuid = ProjectConverter.ProjectFileMappings.TryGetValue(extension, out var code)
+					? GuidForLanguage(code)
+					: extension.Equals(".shproj", StringComparison.Ordinal) ? sharedProjectGuid : null;
+				typeDescription = projectTypeGuid
+				                  ?? (extension.Length == 0
+					                  ? "(no Type attribute and no file extension)"
+					                  : $"'{extension}' (inferred from the file extension, no Type attribute)");
+			}
+
 			if (!IsSupportedProjectType(projectTypeGuid))
 			{
-				ReportUnsupportedProject(logger, name, path, projectTypeGuid, unsupported);
+				ReportUnsupportedProject(logger, name, path, typeDescription, unsupported);
 				continue;
 			}
 
@@ -261,6 +301,25 @@ public sealed class SolutionReader
 					Path.Combine(solutionFile.DirectoryName!, adjustedPath))
 			});
 		}
+	}
+
+	private static string GuidForLanguage(string code) => code switch
+	{
+		"cs" => cpsCsProjectGuid,
+		"vb" => cpsVbProjectGuid,
+		"fs" => sdkFsProjectGuid,
+		_ => null
+	};
+
+	// A Type value is a GUID (braced or not) or one of the friendly names; null when it is neither.
+	private static string ResolveSlnxType(string type)
+	{
+		if (slnxTypeNames.TryGetValue(type.Trim(), out var guid))
+		{
+			return guid;
+		}
+
+		return Guid.TryParse(type, out var parsed) ? parsed.ToString("B").ToUpperInvariant() : null;
 	}
 
 	private static string GetAttributeValue(XElement element, params string[] names)
