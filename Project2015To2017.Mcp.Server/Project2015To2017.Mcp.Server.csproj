@@ -16,7 +16,7 @@
   <ItemGroup>
     <PackageReference Include="ModelContextProtocol" Version="2.2.0" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.12" />
-    <PackageReference Include="Net4x.CleanCache" Version="1.0.0" PrivateAssets="All" />
+    <PackageReference Include="Net4x.CleanCache" Version="1.0.1" PrivateAssets="All" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Project2015To2017\Project2015To2017.csproj" />

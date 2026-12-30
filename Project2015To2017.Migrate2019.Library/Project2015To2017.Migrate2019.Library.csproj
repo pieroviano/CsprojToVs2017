@@ -8,7 +8,7 @@
     <PackageId>Net4x.Project2015To2017.Migrate2019.Library</PackageId>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Net4x.CleanCache" Version="1.0.0" PrivateAssets="All" />
+    <PackageReference Include="Net4x.CleanCache" Version="1.0.1" PrivateAssets="All" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Project2015To2017.Core\Project2015To2017.Core.csproj" />

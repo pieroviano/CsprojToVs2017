@@ -12,7 +12,7 @@
     <ProjectReference Include="..\Project2015To2017.Core\Project2015To2017.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Net4x.CleanCache" Version="1.0.0" PrivateAssets="All" />
+    <PackageReference Include="Net4x.CleanCache" Version="1.0.1" PrivateAssets="All" />
   </ItemGroup>
   <PropertyGroup>
     <PackageReadmeFile>README.md</PackageReadmeFile>
